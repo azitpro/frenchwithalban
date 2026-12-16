@@ -541,7 +541,7 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
             <span class="prix-nouveau" id="prixNouveau">$38</span>
             <span class="prix-unite" id="prixUnite">/ 50 min</span>
           </div>
-          <p class="tarif-d t" data-fr="En contact direct, sans frais de plateforme. Les cours réservés via Preply suivent la tarification de Preply, frais de service inclus." data-en="Booking directly, with no platform fees. Lessons booked through Preply follow Preply's own pricing, service fees included.">En contact direct, sans frais de plateforme. Les cours réservés via Preply suivent la tarification de Preply, frais de service inclus.</p>
+          <p class="tarif-d t" data-fr="Tarif de mon profil Preply, relevé en direct. Des frais de service Preply s'ajoutent pour l'élève." data-en="The rate from my Preply profile, read live. Preply service fees are added for the student.">Tarif de mon profil Preply, relevé en direct. Des frais de service Preply s'ajoutent pour l'élève.</p>
         </div>
         <div class="tarif-actions">
           <a href="/reserver.html" class="btn-reserver t" data-fr="Réserver un cours" data-en="Book a lesson">Réserver un cours</a>
@@ -640,8 +640,7 @@ fetch('/api/pricing')
     document.getElementById('prixNouveau').textContent = p.currency + p.discountPrice;
     document.getElementById('prixUnite').textContent = '/ ' + p.duration;
     // pas de remise : on masque le prix barré plutôt que d'afficher deux fois le même
-    // le prix barré n'apparaît que s'il y a une remise réelle
-    if (p.realPrice > p.discountPrice) document.getElementById('prixAncien').style.display = '';
+    if (p.pourcentage > 0) document.getElementById('prixAncien').style.display = '';
   })
   .catch(function () {});
 </script>

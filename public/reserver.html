@@ -124,6 +124,7 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
 
 /* ---------- LES DEUX FAÇONS DE RÉSERVER ---------- */
 .option-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 32px; align-items: stretch; }
+.option-grid.une-seule { grid-template-columns: minmax(0, 1fr); max-width: 680px; margin: 0 auto; }
 .option-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 28px 28px; }
 .option-tag { display: inline-block; padding: 2px 12px; border: 2.5px solid var(--ink); border-radius: 99px; background: var(--c); color: var(--c-texte); font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; box-shadow: 2px 2px 0 var(--ink); rotate: -2deg; }
 .option-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1.15; letter-spacing: -.02em; }
@@ -147,68 +148,6 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
 .price-promo { display: inline-block; margin-top: 8px; padding: 1px 10px; border-radius: 99px; background: var(--lemon); color: var(--ink); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .option-card.principal .option-btn { padding: 14px 30px; background: var(--pink); color: #fff; border: 3px solid #fff; font-weight: 800; font-size: 1.08rem; box-shadow: 4px 4px 0 var(--lime); }
 .option-card.principal .option-btn:hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--lime); background: var(--pink); }
-
-/* ---------- FORMULAIRE ---------- */
-.form-section { display: none; padding-top: 56px; scroll-margin-top: 80px; }
-.form-section.visible { display: block; }
-.form-carte { max-width: 780px; background: #fff; border: 3px solid var(--ink); border-radius: 24px; box-shadow: 7px 7px 0 var(--ink); padding: 30px 34px 32px; }
-#contactForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 22px; }
-.form-field { grid-column: 1 / -1; min-width: 0; }
-.form-field.demi { grid-column: auto; }
-.form-field label, .form-field .label { display: block; font-size: .95rem; font-weight: 700; color: var(--ink); margin-bottom: 7px; }
-.form-field .optional-tag { font-weight: 500; font-style: italic; color: var(--soft); font-size: .85rem; }
-.form-field input, .form-field select, .form-field textarea {
-  display: block; width: 100%; padding: 11px 14px; border: 2.5px solid var(--ink); border-radius: 12px;
-  background: var(--bg); font: 400 1rem/1.45 'Inter', sans-serif; color: var(--ink);
-  transition: background .15s, box-shadow .15s;
-}
-.form-field select {
-  -webkit-appearance: none; appearance: none; padding-right: 42px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%231b1340' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 16px center;
-}
-.form-field input::placeholder, .form-field textarea::placeholder { color: #8a84a0; opacity: 1; }
-.form-field input:hover, .form-field select:hover, .form-field textarea:hover { background-color: #fff; }
-/* focus bien visible : contour violet et ombre dure */
-.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: 3px solid var(--violet); outline-offset: 2px; background-color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-.form-field textarea { resize: vertical; min-height: 96px; }
-
-/* grille des disponibilités (lignes générées en JS) */
-.avail-grid { border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; overflow: hidden; }
-.avail-row { display: grid; grid-template-columns: minmax(84px, 1.3fr) repeat(5, minmax(0, 1fr)); border-bottom: 2px solid rgba(27,19,64,.14); }
-.avail-row:last-child { border-bottom: none; }
-.avail-row.header { background: var(--lemon); border-bottom: 2.5px solid var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: .9rem; text-align: center; }
-.avail-cell { display: flex; align-items: center; justify-content: center; padding: 9px 2px; text-align: center; border-left: 2px solid rgba(27,19,64,.14); min-width: 0; }
-.avail-row.header .avail-cell { border-left-color: rgba(27,19,64,.2); }
-.avail-row:not(.header) .avail-cell { cursor: pointer; transition: background .12s; }
-.avail-row:not(.header) .avail-cell:hover { background: #f4ffd9; }
-.avail-row:not(.header) .avail-cell:has(input:checked) { background: var(--lime); }
-.avail-label { display: flex; align-items: center; padding: 9px 10px; font-size: .88rem; font-weight: 700; color: var(--ink); min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
-.avail-cell input[type="checkbox"] { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--ink); }
-.avail-cell input[type="checkbox"]:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
-.avail-error { display: none; margin-top: 10px; padding: 6px 12px; background: #ffe1ee; border: 2px solid var(--ink); border-radius: 10px; color: var(--ink); font-size: .9rem; font-weight: 600; }
-.avail-error.visible { display: block; }
-
-.submit-btn {
-  grid-column: 1 / -1; width: 100%; margin-top: 6px; padding: 14px 20px;
-  background: var(--pink); color: #fff; border: 3px solid var(--ink); border-radius: 99px;
-  font: 800 1.1rem 'Inter', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
-  transition: translate .15s, box-shadow .15s;
-}
-.submit-btn:hover:not(:disabled) { translate: -2px -2px; box-shadow: 6px 6px 0 var(--ink); }
-.submit-btn:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
-.submit-btn:disabled { background: #ffb3d3; color: var(--ink); cursor: wait; box-shadow: 2px 2px 0 var(--ink); translate: 2px 2px; }
-
-.consent-note { grid-column: 1 / -1; font-size: .85rem; color: var(--soft); line-height: 1.6; text-align: center; }
-.consent-note a { color: var(--ink); font-weight: 600; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-
-/* messages après envoi : succès citron vert, erreur rose */
-.confirm-msg { display: flex; gap: 14px; align-items: center; margin-top: 24px; padding: 14px 20px; background: #ecffc4; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); color: var(--ink); font-weight: 600; }
-.confirm-msg::before { content: '✓'; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); border: 2.5px solid var(--ink); font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; line-height: 1; }
-.confirm-msg.erreur { background: #ffe1ee; }
-.confirm-msg.erreur::before { content: '!'; background: var(--pink); color: #fff; }
-/* formulaire masqué après un envoi réussi : le message prend sa place */
-#contactForm[style*="none"] + #confirmMsg .confirm-msg { margin-top: 0; }
 
 /* ---------- PIED DE PAGE ----------
    Fond encre, liseré tricolore en haut, bouton de signalement. Même bloc sur toutes les pages. */
@@ -239,7 +178,7 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
 }
 /* fin pied de page */
 
-@media (prefers-reduced-motion: reduce) { .option-btn, .submit-btn, .avail-cell, .form-field input, .form-field select, .form-field textarea { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .option-btn, .raccourci a { transition: none; } }
 
 /* ---------- TABLETTE ---------- */
 @media (max-width: 960px) {
@@ -266,17 +205,10 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
   .option-card.principal { padding: 24px 20px 26px; box-shadow: 6px 6px 0 var(--c); }
   .option-card.principal .option-title { font-size: 1.8rem; }
   .price-new { font-size: 3.2rem; }
-  .form-section { padding-top: 44px; scroll-margin-top: 70px; }
-  .form-carte { padding: 22px 18px 24px; border-radius: 20px; box-shadow: 5px 5px 0 var(--ink); }
-  #contactForm { grid-template-columns: 1fr; gap: 18px; }
-  .form-field.demi { grid-column: 1 / -1; }
   footer { padding: 22px 20px; flex-direction: column; gap: 10px; text-align: center; }
 }
 @media (max-width: 400px) {
   h1 { font-size: 2.45rem; }
-  .form-carte { padding: 20px 12px 22px; }
-  .avail-row { grid-template-columns: minmax(70px, 1.2fr) repeat(5, minmax(0, 1fr)); }
-  .avail-label { padding: 8px 6px; font-size: .78rem; }
   .avail-row.header { font-size: .8rem; }
   .price-new { font-size: 2.9rem; }
 }
@@ -340,150 +272,41 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
         <span class="pastille t" data-fr="Professeur natif" data-en="Native teacher">Professeur natif</span>
       </div>
       <h1 class="t" data-html="1" data-fr="Réserver un &lt;mark&gt;cours&lt;/mark&gt;" data-en="Book a &lt;mark&gt;lesson&lt;/mark&gt;">Réserver un <mark>cours</mark></h1>
-      <p class="subtitle t" data-fr="Deux façons de commencer, selon ce qui vous convient." data-en="Two ways to get started, whichever suits you best.">Deux façons de commencer, selon ce qui vous convient.</p>
+      <p class="subtitle t" data-fr="Mes cours se réservent sur Preply : paiement sécurisé, et un cours d’essai pour commencer." data-en="My lessons are booked on Preply: secure payment, and a trial lesson to get started.">Mes cours se réservent sur Preply : paiement sécurisé, et un cours d’essai pour commencer./p>
     </div>
   </div>
 
   <div class="wrap">
 
-    <!-- ===== RACCOURCI : demander directement un créneau ===== -->
+    <!-- ===== RACCOURCI : voir les horaires avant de réserver ===== -->
     <div class="raccourci">
       <div>
-        <strong class="t" data-fr="Déjà élève ?" data-en="Already a student?">Déjà élève ?</strong>
-        <p class="t" data-fr="Si nous avons déjà cours ensemble, inutile de remplir ce formulaire : choisissez directement votre prochain créneau dans le planning."
-           data-en="If we already have lessons together, no need to fill in this form: just pick your next slot in the schedule.">Si nous avons déjà cours ensemble, inutile de remplir ce formulaire : choisissez directement votre prochain créneau dans le planning.</p>
+        <strong class="t" data-fr="Voir mes disponibilités" data-en="See when I'm free">Voir mes disponibilités</strong>
+        <p class="t" data-fr="Mes créneaux libres des quatre prochaines semaines, affichés dans votre fuseau horaire."
+           data-en="My free slots for the next four weeks, shown in your own time zone.">Mes créneaux libres des quatre prochaines semaines, affichés dans votre fuseau horaire.</p>
       </div>
-      <a href="/planning_public.html" class="t" data-fr="Choisir un créneau →" data-en="Pick a slot →">Choisir un créneau →</a>
+      <a href="/planning_public.html" class="t" data-fr="Voir les créneaux →" data-en="See the slots →">Voir les créneaux →</a>
     </div>
 
-    <!-- ===== LES DEUX OPTIONS (prix mis à jour en direct par /api/pricing) ===== -->
-    <div class="option-grid suite">
-      <div class="option-card">
+    <!-- ===== RÉSERVER (prix relevé en direct sur le profil Preply par /api/pricing) ===== -->
+    <div class="option-grid une-seule suite">
+      <div class="option-card principal">
         <div class="option-tag t" data-fr="Via Preply" data-en="Via Preply">Via Preply</div>
         <h2 class="option-title t" data-fr="Réserver sur Preply" data-en="Book on Preply">Réserver sur Preply</h2>
-        <p class="option-desc t" data-fr="Plateforme sécurisée avec paiement intégré et système d'avis." data-en="A secure platform with built-in payment and a review system.">Plateforme sécurisée avec paiement intégré et système d'avis.</p>
-        <p class="fee-note t" data-fr="Des frais de service Preply s'appliquent, y compris pour l'élève." data-en="Preply service fees apply, including for the student.">Des frais de service Preply s'appliquent, y compris pour l'élève.</p>
-        <a href="https://preply.com/fr/tuteur/3727337" target="_blank" class="option-btn t" data-fr="Voir mon profil Preply →" data-en="See my Preply profile →">Voir mon profil Preply →</a>
-      </div>
-
-      <div class="option-card principal">
-        <div class="option-tag t" data-fr="Contact direct" data-en="Direct contact">Contact direct</div>
-        <h2 class="option-title t" data-fr="Me contacter" data-en="Contact me">Me contacter</h2>
-        <p class="option-desc t" data-fr="Sans frais de plateforme, tarif direct, et un échange avec moi avant le premier cours." data-en="No platform fees, a direct rate, and a chat with me before the first lesson.">Sans frais de plateforme, tarif direct, et un échange avec moi avant le premier cours.</p>
+        <p class="option-desc t" data-fr="Paiement sécurisé, cours d'essai à tarif réduit, avis d'élèves et replanification en deux clics. C'est là que je donne tous mes cours." data-en="Secure payment, a reduced-rate trial lesson, student reviews and rescheduling in two clicks. That's where I teach all my lessons.">Paiement sécurisé, cours d'essai à tarif réduit, avis d'élèves et replanification en deux clics. C'est là que je donne tous mes cours.</p>
         <div class="price-block">
           <div class="price-ligne">
             <span class="price-old" id="priceOld" style="display:none"></span>
-            <span class="price-new" id="priceNew">$38</span>
+            <span class="price-new" id="priceNew">$33</span>
             <span class="price-off" id="priceOff" style="display:none"></span>
           </div>
           <div class="price-unit" id="priceUnit">/ 50 min</div>
           <div class="price-promo t" style="display:none" data-fr="Offre du moment" data-en="Current offer">Offre du moment</div>
         </div>
-        <button type="button" class="option-btn t" id="showFormBtn" aria-controls="formSection" data-fr="Remplir le formulaire" data-en="Fill in the form">Remplir le formulaire</button>
+        <p class="fee-note t" data-fr="Tarif de mon profil Preply. Des frais de service Preply s'ajoutent pour l'élève." data-en="The rate from my Preply profile. Preply service fees are added for the student.">Tarif de mon profil Preply. Des frais de service Preply s'ajoutent pour l'élève.</p>
+        <a href="https://preply.com/fr/tuteur/3727337" target="_blank" rel="noopener" data-preply class="option-btn t" data-fr="Réserver un cours sur Preply →" data-en="Book a lesson on Preply →">Réserver un cours sur Preply →</a>
       </div>
     </div>
-
-    <!-- ===== FORMULAIRE (affiché au clic sur « Remplir le formulaire ») ===== -->
-    <section class="form-section" id="formSection">
-      <div class="titre-section">
-        <svg class="hex-penche" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
-        <h2 class="form-title t" data-fr="Parlez-moi de vous" data-en="Tell me about yourself">Parlez-moi de vous</h2>
-      </div>
-      <div class="form-carte">
-        <form id="contactForm">
-          <div class="form-field demi">
-            <label for="firstName" class="t" data-fr="Prénom" data-en="First name">Prénom</label>
-            <input type="text" id="firstName" required>
-          </div>
-          <div class="form-field demi">
-            <label for="email" class="t" data-fr="Email" data-en="Email">Email</label>
-            <input type="email" id="email" required>
-          </div>
-          <div class="form-field">
-            <label for="timezone" class="t" data-fr="Fuseau horaire" data-en="Time zone">Fuseau horaire</label>
-            <select id="timezone" required>
-              <option value="UTC-12">UTC-12</option>
-              <option value="UTC-11">UTC-11</option>
-              <option value="UTC-10" class="t" data-fr="UTC-10 (Hawaï)" data-en="UTC-10 (Hawaii)">UTC-10 (Hawaï)</option>
-              <option value="UTC-9" class="t" data-fr="UTC-9 (Alaska)" data-en="UTC-9 (Alaska)">UTC-9 (Alaska)</option>
-              <option value="UTC-8" class="t" data-fr="UTC-8 (Los Angeles)" data-en="UTC-8 (Los Angeles)">UTC-8 (Los Angeles)</option>
-              <option value="UTC-7" class="t" data-fr="UTC-7 (Denver)" data-en="UTC-7 (Denver)">UTC-7 (Denver)</option>
-              <option value="UTC-6" class="t" data-fr="UTC-6 (Chicago, Mexico)" data-en="UTC-6 (Chicago, Mexico City)">UTC-6 (Chicago, Mexico)</option>
-              <option value="UTC-5" class="t" data-fr="UTC-5 (New York, Toronto)" data-en="UTC-5 (New York, Toronto)">UTC-5 (New York, Toronto)</option>
-              <option value="UTC-4" class="t" data-fr="UTC-4 (Santiago, Halifax)" data-en="UTC-4 (Santiago, Halifax)">UTC-4 (Santiago, Halifax)</option>
-              <option value="UTC-3" class="t" data-fr="UTC-3 (Buenos Aires, São Paulo)" data-en="UTC-3 (Buenos Aires, São Paulo)">UTC-3 (Buenos Aires, São Paulo)</option>
-              <option value="UTC-2">UTC-2</option>
-              <option value="UTC-1" class="t" data-fr="UTC-1 (Açores)" data-en="UTC-1 (Azores)">UTC-1 (Açores)</option>
-              <option value="UTC+0" class="t" data-fr="UTC+0 (Londres, Lisbonne)" data-en="UTC+0 (London, Lisbon)">UTC+0 (Londres, Lisbonne)</option>
-              <option value="UTC+1" selected class="t" data-fr="UTC+1 (Paris, Berlin, Madrid)" data-en="UTC+1 (Paris, Berlin, Madrid)">UTC+1 (Paris, Berlin, Madrid)</option>
-              <option value="UTC+2" class="t" data-fr="UTC+2 (Le Caire, Athènes, Kiev)" data-en="UTC+2 (Cairo, Athens, Kyiv)">UTC+2 (Le Caire, Athènes, Kiev)</option>
-              <option value="UTC+3" class="t" data-fr="UTC+3 (Moscou, Istanbul)" data-en="UTC+3 (Moscow, Istanbul)">UTC+3 (Moscou, Istanbul)</option>
-              <option value="UTC+4" class="t" data-fr="UTC+4 (Dubaï, Bakou)" data-en="UTC+4 (Dubai, Baku)">UTC+4 (Dubaï, Bakou)</option>
-              <option value="UTC+5" class="t" data-fr="UTC+5 (Karachi, Tachkent)" data-en="UTC+5 (Karachi, Tashkent)">UTC+5 (Karachi, Tachkent)</option>
-              <option value="UTC+5:30" class="t" data-fr="UTC+5:30 (Inde)" data-en="UTC+5:30 (India)">UTC+5:30 (Inde)</option>
-              <option value="UTC+6" class="t" data-fr="UTC+6 (Dacca, Almaty)" data-en="UTC+6 (Dhaka, Almaty)">UTC+6 (Dacca, Almaty)</option>
-              <option value="UTC+7" class="t" data-fr="UTC+7 (Bangkok, Jakarta)" data-en="UTC+7 (Bangkok, Jakarta)">UTC+7 (Bangkok, Jakarta)</option>
-              <option value="UTC+8" class="t" data-fr="UTC+8 (Pékin, Singapour)" data-en="UTC+8 (Beijing, Singapore)">UTC+8 (Pékin, Singapour)</option>
-              <option value="UTC+9" class="t" data-fr="UTC+9 (Tokyo, Séoul)" data-en="UTC+9 (Tokyo, Seoul)">UTC+9 (Tokyo, Séoul)</option>
-              <option value="UTC+9:30" class="t" data-fr="UTC+9:30 (Adélaïde)" data-en="UTC+9:30 (Adelaide)">UTC+9:30 (Adélaïde)</option>
-              <option value="UTC+10" class="t" data-fr="UTC+10 (Sydney)" data-en="UTC+10 (Sydney)">UTC+10 (Sydney)</option>
-              <option value="UTC+11">UTC+11</option>
-              <option value="UTC+12" class="t" data-fr="UTC+12 (Auckland)" data-en="UTC+12 (Auckland)">UTC+12 (Auckland)</option>
-              <option value="UTC+13">UTC+13</option>
-              <option value="UTC+14">UTC+14</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label id="availLabel" class="t" data-fr="Disponibilités" data-en="Availability">Disponibilités</label>
-            <div class="avail-grid" id="availGrid" role="group" aria-labelledby="availLabel">
-              <div class="avail-row header" aria-hidden="true">
-                <div></div>
-                <div class="avail-cell t" data-fr="Lun" data-en="Mon">Lun</div>
-                <div class="avail-cell t" data-fr="Mar" data-en="Tue">Mar</div>
-                <div class="avail-cell t" data-fr="Mer" data-en="Wed">Mer</div>
-                <div class="avail-cell t" data-fr="Jeu" data-en="Thu">Jeu</div>
-                <div class="avail-cell t" data-fr="Ven" data-en="Fri">Ven</div>
-              </div>
-              <!-- rows generated by JS -->
-            </div>
-            <div class="avail-error t" id="availError" role="alert" data-fr="Veuillez cocher au moins une disponibilité." data-en="Please tick at least one time slot.">Veuillez cocher au moins une disponibilité.</div>
-          </div>
-          <div class="form-field">
-            <label for="level" class="t" data-fr="Niveau actuel estimé" data-en="Estimated current level">Niveau actuel estimé</label>
-            <select id="level" required>
-              <option value="Débutant complet (A0)" class="t" data-fr="Débutant complet (A0)" data-en="Complete beginner (A0)">Débutant complet (A0)</option>
-              <option value="Débutant (A1–A2)" class="t" data-fr="Débutant (A1–A2)" data-en="Beginner (A1–A2)">Débutant (A1–A2)</option>
-              <option value="Intermédiaire (B1–B2)" class="t" data-fr="Intermédiaire (B1–B2)" data-en="Intermediate (B1–B2)">Intermédiaire (B1–B2)</option>
-              <option value="Avancé (C1–C2)" class="t" data-fr="Avancé (C1–C2)" data-en="Advanced (C1–C2)">Avancé (C1–C2)</option>
-              <option value="Je ne sais pas" class="t" data-fr="Je ne sais pas" data-en="I don't know">Je ne sais pas</option>
-            </select>
-          </div>
-          <div class="form-field demi">
-            <label for="goals" class="t" data-fr="Objectifs" data-en="Goals">Objectifs</label>
-            <textarea id="goals" required class="t-ph" placeholder="Ex : voyage, travail, examen, conversation courante..." data-ph-fr="Ex : voyage, travail, examen, conversation courante..." data-ph-en="E.g. travel, work, an exam, everyday conversation..."></textarea>
-          </div>
-          <div class="form-field demi">
-            <label for="priorities" class="t" data-fr="Priorités" data-en="Priorities">Priorités</label>
-            <textarea id="priorities" required class="t-ph" placeholder="Ex : grammaire, prononciation, vocabulaire..." data-ph-fr="Ex : grammaire, prononciation, vocabulaire..." data-ph-en="E.g. grammar, pronunciation, vocabulary..."></textarea>
-          </div>
-          <div class="form-field">
-            <label for="lessonsPerWeek" class="t" data-fr="Nombre de cours par semaine souhaité" data-en="Number of lessons per week you'd like">Nombre de cours par semaine souhaité</label>
-            <select id="lessonsPerWeek" required>
-              <option value="1" class="t" data-fr="1 cours / semaine" data-en="1 lesson / week">1 cours / semaine</option>
-              <option value="2" class="t" data-fr="2 cours / semaine" data-en="2 lessons / week">2 cours / semaine</option>
-              <option value="3" class="t" data-fr="3 cours / semaine" data-en="3 lessons / week">3 cours / semaine</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="other"><span class="t" data-fr="Autre" data-en="Other">Autre</span> <span class="optional-tag t" data-fr="(optionnel)" data-en="(optional)">(optionnel)</span></label>
-            <textarea id="other" class="t-ph" placeholder="Toute autre information utile..." data-ph-fr="Toute autre information utile..." data-ph-en="Anything else that might be useful..."></textarea>
-          </div>
-          <button type="submit" class="submit-btn">Envoyer</button>
-          <p class="consent-note t" data-html="1" data-fr="En envoyant ce formulaire, vous acceptez notre &lt;a href=&quot;/confidentialite.html&quot;&gt;politique de confidentialité&lt;/a&gt;." data-en="By sending this form, you accept our &lt;a href=&quot;/confidentialite.html&quot;&gt;privacy policy&lt;/a&gt;.">En envoyant ce formulaire, vous acceptez notre <a href="/confidentialite.html">politique de confidentialité</a>.</p>
-        </form>
-        <div id="confirmMsg" aria-live="polite"></div>
-      </div>
-    </section>
 
   </div>
 </main>
@@ -517,6 +340,9 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
 
 <script>
 var LANG = 'fr';
+// profil Preply, dans la langue de la page
+var PREPLY = { fr: 'https://preply.com/fr/tuteur/3727337', en: 'https://preply.com/en/tutor/3727337' };
+function lienPreply() { return PREPLY[LANG] || PREPLY.fr; }
 var btnFr = document.getElementById('btn-fr');
 var btnEn = document.getElementById('btn-en');
 
@@ -537,46 +363,6 @@ function majBurger() {
 }
 burger.addEventListener('click', function () { menu.hidden = !menu.hidden; majBurger(); });
 
-/* ---------- textes générés en JS (formulaire) ----------
-   Seul l'affichage est traduit : les valeurs envoyées à /api/leads restent en français. */
-var TXT = {
-  fr: {
-    periodes: ['Matin', 'Midi', 'Après-midi', 'Soir'],
-    jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'],
-    envoyer: 'Envoyer',
-    envoi: 'Envoi...',
-    merci: 'Merci ! Votre demande a bien été envoyée. Je vous recontacte rapidement.',
-    erreur: "Erreur d'envoi. Réessayez plus tard."
-  },
-  en: {
-    periodes: ['Morning', 'Midday', 'Afternoon', 'Evening'],
-    jours: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    envoyer: 'Send',
-    envoi: 'Sending...',
-    merci: "Thank you! Your request has been sent. I'll get back to you shortly.",
-    erreur: 'Sending failed. Please try again later.'
-  }
-};
-// état mémorisé pour ré-afficher bouton et message dans la bonne langue au changement de langue
-var envoiEnCours = false;
-var dernierMessage = null;   // null, 'merci' ou 'erreur'
-
-function afficherMessage() {
-  var zone = document.getElementById('confirmMsg');
-  if (dernierMessage === 'merci') zone.innerHTML = '<div class="confirm-msg">' + TXT[LANG].merci + '</div>';
-  else if (dernierMessage === 'erreur') zone.innerHTML = '<div class="confirm-msg erreur">' + TXT[LANG].erreur + '</div>';
-}
-function majFormulaire() {
-  document.querySelectorAll('#availGrid .avail-row:not(.header)').forEach(function (row, i) {
-    row.querySelector('.avail-label').textContent = TXT[LANG].periodes[i];
-    row.querySelectorAll('input[type="checkbox"]').forEach(function (cb, j) {
-      cb.setAttribute('aria-label', TXT[LANG].jours[j] + ' · ' + TXT[LANG].periodes[i]);
-    });
-  });
-  document.querySelector('.submit-btn').textContent = envoiEnCours ? TXT[LANG].envoi : TXT[LANG].envoyer;
-  afficherMessage();
-}
-
 /* ---------- langue (même mécanisme que les autres pages) ---------- */
 function appliquer(lang) {
   LANG = lang;
@@ -584,10 +370,6 @@ function appliquer(lang) {
     var txt = el.getAttribute('data-' + lang);
     if (txt === null) return;
     if (el.getAttribute('data-html')) el.innerHTML = txt; else el.textContent = txt;
-  });
-  document.querySelectorAll('.t-ph').forEach(function (el) {
-    var ph = el.getAttribute('data-ph-' + lang);
-    if (ph !== null) el.placeholder = ph;
   });
   document.documentElement.lang = lang;
   document.title = LIBELLES.titre[lang];
@@ -598,16 +380,17 @@ function appliquer(lang) {
   document.querySelector('.ac-nav').setAttribute('aria-label', LIBELLES.nav[lang]);
   document.querySelector('.ac-langue').setAttribute('aria-label', LIBELLES.langue[lang]);
   majBurger();
-  majFormulaire();
+  document.querySelectorAll('[data-preply]').forEach(function (el) { el.href = lienPreply(); });
   try { localStorage.setItem('fwa-lang', lang); } catch (e) {}
 }
 
 /* ---------- TARIF EN DIRECT ----------
-   Le prix affiché par défaut dans le HTML sert de repli si l'API ne répond pas.
-   Prix barré, pastille de remise et « Offre du moment » restent masqués tant
-   qu'une remise réelle n'a pas été confirmée par l'API. */
+   /api/pricing relève le prix sur le profil Preply et le compare au prix de
+   référence réglé dans l'administration. Le prix écrit dans le HTML sert de repli
+   si l'API ne répond pas. Prix barré, pastille de remise et « Offre du moment »
+   restent masqués tant qu'il n'y a pas de remise réelle. */
 fetch('/api/pricing').then(function(r){ return r.json(); }).then(function(p){
-  var pct = Math.ceil((p.realPrice - p.discountPrice) / p.realPrice * 100);
+  var pct = p.pourcentage;
   document.getElementById('priceOld').textContent = p.currency + p.realPrice;
   document.getElementById('priceNew').textContent = p.currency + p.discountPrice;
   document.getElementById('priceUnit').textContent = '/ ' + p.duration;
@@ -620,89 +403,6 @@ fetch('/api/pricing').then(function(r){ return r.json(); }).then(function(p){
     if (promo) promo.style.display = '';
   }
 }).catch(function(){});
-
-/* ---------- FORMULAIRE ---------- */
-const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-const PERIODS = ['Matin', 'Midi', 'Après-midi', 'Soir'];
-
-const grid = document.getElementById('availGrid');
-PERIODS.forEach(period => {
-  const row = document.createElement('div');
-  row.className = 'avail-row';
-  const label = document.createElement('div');
-  label.className = 'avail-label';
-  label.textContent = period;
-  row.appendChild(label);
-  DAYS.forEach(day => {
-    // cellule <label> : toute la case est cliquable
-    const cell = document.createElement('label');
-    cell.className = 'avail-cell';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.dataset.day = day;
-    cb.dataset.period = period;
-    cell.appendChild(cb);
-    row.appendChild(cell);
-  });
-  grid.appendChild(row);
-});
-
-document.getElementById('showFormBtn').addEventListener('click', () => {
-  document.getElementById('formSection').classList.add('visible');
-  document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
-});
-
-document.getElementById('contactForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const checked = Array.from(grid.querySelectorAll('input[type="checkbox"]:checked'))
-    .map(cb => `${cb.dataset.day} ${cb.dataset.period}`);
-
-  const availError = document.getElementById('availError');
-  if (checked.length === 0) {
-    availError.classList.add('visible');
-    return;
-  }
-  availError.classList.remove('visible');
-
-  const data = {
-    firstName: document.getElementById('firstName').value,
-    email: document.getElementById('email').value,
-    timezone: document.getElementById('timezone').value,
-    availability: checked,
-    level: document.getElementById('level').value,
-    goals: document.getElementById('goals').value,
-    priorities: document.getElementById('priorities').value,
-    lessonsPerWeek: document.getElementById('lessonsPerWeek').value,
-    other: document.getElementById('other').value,
-  };
-
-  const submitBtn = e.target.querySelector('.submit-btn');
-  submitBtn.disabled = true;
-  envoiEnCours = true;
-  submitBtn.textContent = TXT[LANG].envoi;
-  try {
-    const res = await fetch('/api/leads', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (res.ok) {
-      document.getElementById('contactForm').style.display = 'none';
-      envoiEnCours = false;
-      dernierMessage = 'merci';
-      afficherMessage();
-    } else {
-      throw new Error();
-    }
-  } catch (err) {
-    submitBtn.disabled = false;
-    envoiEnCours = false;
-    submitBtn.textContent = TXT[LANG].envoyer;
-    dernierMessage = 'erreur';
-    afficherMessage();
-  }
-});
 
 /* ---------- langue au chargement ---------- */
 var choix = null;

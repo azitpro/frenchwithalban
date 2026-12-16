@@ -38,22 +38,52 @@ export default function AdminPricing() {
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
+  // dernier tarif relevé sur le profil Preply : c'est lui qui s'affiche sur le site
+  const [tarif, setTarif] = useState<{ montant: number; releveLe: string; essaiLe: string } | null>(null);
+  const [relecture, setRelecture] = useState(false);
+
   useEffect(() => {
-    fetch('/api/pricing', { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((p) => {
-        setRealPrice(String(p.realPrice));
-        setDiscountPrice(String(p.discountPrice));
-        setCurrency(p.currency || '$');
-        setDuration(p.duration || '50 min');
+    fetch('/api/admin/pricing', { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then((d) => {
+        setRealPrice(String(d.reglages.realPrice));
+        setDiscountPrice(String(d.reglages.discountPrice));
+        setCurrency(d.reglages.currency || '$');
+        setDuration(d.reglages.duration || '50 min');
+        setTarif(d.tarif);
         setLoaded(true);
       })
       .catch(() => setMessage({ ok: false, texte: 'Impossible de charger les tarifs.' }));
   }, []);
 
+  async function relirePreply() {
+    setRelecture(true);
+    setMessage(null);
+    try {
+      const res = await fetch('/api/admin/pricing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ relire: true }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.tarif) {
+        setTarif(data.tarif);
+        setMessage({ ok: true, texte: `Tarif Preply relevé : ${data.tarif.montant} $.` });
+      } else {
+        setMessage({ ok: false, texte: data?.erreur || 'La lecture du profil Preply a échoué.' });
+      }
+    } catch {
+      setMessage({ ok: false, texte: 'La lecture du profil Preply a échoué.' });
+    }
+    setRelecture(false);
+  }
+
   const real = Number(realPrice);
   const disc = Number(discountPrice);
-  const remise = Number.isFinite(real) && Number.isFinite(disc) && real > 0 && disc < real ? Math.ceil(((real - disc) / real) * 100) : 0;
+  // ce que le visiteur voit : le tarif Preply s'il a pu être relevé, sinon le prix de repli
+  const affiche = tarif ? tarif.montant : disc;
+  const deviseAffichee = tarif ? '$' : currency;
+  const remise = Number.isFinite(real) && real > 0 && affiche < real ? Math.ceil(((real - affiche) / real) * 100) : 0;
 
   async function save() {
     setSaving(true);
@@ -159,11 +189,31 @@ export default function AdminPricing() {
       {/* ---------- TARIFS PUBLICS ---------- */}
       <div className="ad-carte">
         <h2 className="ad-h2">Prix affiché sur le site</h2>
+        <p className="ad-aide">
+          Le prix affiché est celui de votre profil Preply, relu automatiquement au plus une fois par heure.
+          Vous ne réglez ici que le prix de référence barré à côté.
+        </p>
+
+        <div className="ap-preply">
+          <div>
+            <span className="ad-label">Tarif relevé sur Preply</span>
+            <strong className="ap-preply-prix">{tarif ? `${tarif.montant} $` : 'jamais relevé'}</strong>
+            <span className="ap-preply-quand">
+              {tarif
+                ? `le ${new Date(tarif.releveLe).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}`
+                : 'le prix de repli ci-dessous est affiché à la place'}
+            </span>
+          </div>
+          <button className="ad-btn ad-petit" onClick={relirePreply} disabled={relecture}>
+            {relecture ? 'Lecture…' : 'Relire maintenant'}
+          </button>
+        </div>
+
         <div className="ap-grille">
-          <label className="ad-champ"><span>Prix réel (barré)</span>
+          <label className="ad-champ"><span>Prix de référence (barré)</span>
             <input type="number" step="1" min="1" value={realPrice} onChange={(e) => setRealPrice(e.target.value)} />
           </label>
-          <label className="ad-champ"><span>Prix remisé (affiché)</span>
+          <label className="ad-champ"><span>Prix de repli</span>
             <input type="number" step="1" min="1" value={discountPrice} onChange={(e) => setDiscountPrice(e.target.value)} />
           </label>
           <label className="ad-champ"><span>Devise</span>
@@ -177,11 +227,13 @@ export default function AdminPricing() {
         <div className="ap-apercu" aria-label="Aperçu">
           <span className="ad-label">Aperçu</span>
           <div>
-            <span className="ap-ancien">{currency}{realPrice}</span>
-            <span className="ap-nouveau">{currency}{discountPrice}</span>
+            <span className="ap-ancien">{deviseAffichee}{realPrice}</span>
+            <span className="ap-nouveau">{deviseAffichee}{affiche}</span>
             {remise > 0 && <span className="ap-remise">−{remise} %</span>}
           </div>
-          <div className="ap-note">/ {duration} · Offre du moment</div>
+          <div className="ap-note">
+            / {duration} · {tarif ? 'prix Preply en direct' : 'prix de repli (Preply non relevé)'}
+          </div>
         </div>
 
         {message && <p className={`ad-message ${message.ok ? 'ad-ok' : 'ad-erreur'}`} role="status">{message.texte}</p>}
@@ -450,6 +502,10 @@ function Ligne({ l, ouvert, basculer, modifier, supprimer, montant }: LigneProps
 
 const CSS = `
 .ap-etat{font-size:.75rem;font-weight:700;color:var(--soft)}
+.ap-preply{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:14px 0 18px;padding:14px 18px;background:var(--bg);border:2.5px solid var(--ink);border-radius:14px}
+.ap-preply > div{margin-right:auto;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.ap-preply-prix{font-family:var(--titre);font-weight:800;font-size:1.5rem;letter-spacing:-.01em}
+.ap-preply-quand{font-size:.84rem;color:var(--soft)}
 .ap-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ap-grille-3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
 .ap-apercu{margin:20px 0;padding:16px;text-align:center;background:var(--bg);border:2.5px dashed var(--ink);border-radius:16px}

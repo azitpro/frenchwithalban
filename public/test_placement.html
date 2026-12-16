@@ -333,7 +333,11 @@ h1 mark { background: var(--lime); color: var(--ink); padding: 0 .12em .02em; bo
    Niveaux dans l'ordre A1 → C1, 10 questions mélangées par niveau ; 7/10 ou plus : niveau suivant.
    À la fin, les réponses sont envoyées à /api/placement, qui recalcule le résultat et l'enregistre ;
    prénom et email sont facultatifs et envoyés à part (/api/placement/contact). */
-const API_QUESTIONS = "/api/placement/questions", API_TEST = "/api/placement", API_CONTACT = "/api/placement/contact";
+const API_QUESTIONS = "/api/placement/questions", API_TEST = "/api/placement";
+
+// profil Preply, dans la langue de la page
+const PREPLY = { fr: "https://preply.com/fr/tuteur/3727337", en: "https://preply.com/en/tutor/3727337" };
+function lienPreply() { return PREPLY[LANG] || PREPLY.fr; }
 const LETTRES = ["a", "b", "c", "d"];
 
 /* ---------- textes de l'interface (les phrases du test restent en français) ---------- */
@@ -366,8 +370,9 @@ const TXT = {
   note: { fr: "Résultat indicatif, basé uniquement sur la grammaire : il sera affiné lors du premier cours.",
           en: "This result is a guide based on grammar only: it will be refined during the first lesson." },
   contactTitre: { fr: "Envie d'en parler&nbsp;?", en: "Want to talk about it?" },
-  contactTexte: { fr: "Laissez votre prénom et votre email : Alban vous recontactera avec votre résultat et des conseils pour progresser. C'est facultatif.",
-                  en: "Leave your first name and email: Alban will get back to you with your result and tips to improve. This is optional." },
+  contactTexte: { fr: "Réservez un premier cours sur Preply : on reprend ce résultat ensemble, et on trace un plan pour progresser.",
+                  en: "Book a first lesson on Preply: we'll go over this result together and map out a plan to improve." },
+  contactBouton: { fr: "Réserver sur Preply →", en: "Book on Preply →" },
   prenom: { fr: "Prénom", en: "First name" },
   email: { fr: "Email", en: "Email" },
   envoyer: { fr: "Être recontacté", en: "Get in touch" },
@@ -472,18 +477,6 @@ function envoyerTest() {
     .catch(() => { state.envoi = "erreur"; })
     .then(() => { if (state.ecran === "resultat") render(); });
 }
-function envoyerContact(e) {
-  e.preventDefault();
-  const form = e.target;
-  if (!form.reportValidity() || !state.enregistrement || state.contact === "envoi") return;
-  const site = form.elements.site.value;
-  state.contact = "envoi"; render();
-  fetch(API_CONTACT, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: state.enregistrement.id, jeton: state.enregistrement.jeton, prenom: state.prenom, email: state.email, site }) })
-    .then(r => { state.contact = r.ok ? "ok" : "erreur"; })
-    .catch(() => { state.contact = "erreur"; })
-    .then(render);
-}
 
 function description(r) {
   if (r === "A0") return t("descA0");
@@ -564,24 +557,12 @@ function render() {
       return `<li class="${bonnes >= DONNEES.seuil ? "valide" : ""}"><span>${bloc.niveau}</span><span class="barre" aria-hidden="true"><i style="width:${bonnes * 10}%"></i></span><span>${bonnes}/10${jnsp ? ` <small>· ${jnsp} ${t("jnspCourt")}</small>` : ""}</span></li>`;
     }).join("");
 
+    // l'enregistrement anonyme du résultat continue ; seule la demande de coordonnées
+    // disparaît, puisque tout se réserve désormais sur Preply
     let contact = "";
     if (state.envoi === "en-cours") contact = `<p class="message info">${t("enregistrement")}</p>`;
     else if (state.envoi === "erreur") contact = `<p class="message erreur">${t("erreurEnregistrement")}</p>`;
-    else if (state.contact === "ok") contact = `<p class="message ok">${t("merci")}</p>`;
-    else if (state.envoi === "ok") {
-      const occupe = state.contact === "envoi";
-      contact = `
-        <form id="formContact" novalidate>
-          <div class="contact-champs">
-            <div class="form-field"><label for="prenom">${t("prenom")}</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="60" required value="${echapper(state.prenom)}" ${occupe ? "disabled" : ""}></div>
-            <div class="form-field"><label for="email">${t("email")}</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="${echapper(state.email)}" ${occupe ? "disabled" : ""}></div>
-          </div>
-          <div class="pot" aria-hidden="true"><label for="site">Site</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
-          <div class="actions"><button type="submit" class="btn btn-rose" ${occupe ? "disabled" : ""}>${occupe ? t("envoiEnCours") : t("envoyer")}</button></div>
-          <p class="consent-note">${t("consent")}</p>
-          ${state.contact === "erreur" ? `<p class="message erreur">${t("erreurContact")}</p>` : ""}
-        </form>`;
-    }
+    contact += `<div class="actions"><a class="btn btn-rose" href="${lienPreply()}" target="_blank" rel="noopener">${t("contactBouton")}</a></div>`;
 
     root.innerHTML = `
       <div class="result">
@@ -601,12 +582,6 @@ function render() {
           <button type="button" class="btn btn-ghost" id="refaire">${t("refaire")}</button>
         </div>
       </div>`;
-    const form = document.getElementById("formContact");
-    if (form) {
-      form.addEventListener("submit", envoyerContact);
-      form.elements.prenom.addEventListener("input", e => { state.prenom = e.target.value; });
-      form.elements.email.addEventListener("input", e => { state.email = e.target.value; });
-    }
     document.getElementById("refaire").addEventListener("click", () => { state = nouvelEtat(); render(); });
   }
 }
