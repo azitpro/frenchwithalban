@@ -7,6 +7,27 @@ type Lang = 'fr' | 'en';
 
 const DUREE_ECRAN = 9000; // durée d'affichage de chaque écran du carrousel, en millisecondes
 const NB_ECRANS = 2;
+
+/**
+ * Tarif affiché : relevé sur le profil Preply par /api/pricing.
+ * Les valeurs ci-dessous ne servent que le temps de la réponse, et si l'API se tait.
+ * Pas de remise annoncée tant qu'elle n'est pas confirmée : on ne promet rien à l'aveugle.
+ */
+type Tarif = { currency: string; realPrice: number; discountPrice: number; duration: string; pourcentage: number };
+const TARIF_DEFAUT: Tarif = { currency: '$', realPrice: 37, discountPrice: 33, duration: '50 min', pourcentage: 0 };
+
+function useTarif(): Tarif {
+  const [tarif, setTarif] = useState<Tarif>(TARIF_DEFAUT);
+  useEffect(() => {
+    let annule = false;
+    fetch('/api/pricing')
+      .then((r) => r.json())
+      .then((p) => { if (!annule && typeof p?.discountPrice === 'number') setTarif({ ...TARIF_DEFAUT, ...p }); })
+      .catch(() => {});
+    return () => { annule = true; };
+  }, []);
+  return tarif;
+}
 const DON = 'https://donate.stripe.com/cNidR2aQf8ehaKvbCv4gg00';
 
 /** Hexagone tricolore du logo : bandes découpées à la main (sans clipPath), rendu identique aux pages statiques. */
@@ -25,6 +46,8 @@ export default function Accueil({ nombreRessources }: { nombreRessources: number
   const [lang, setLang] = useState<Lang>('fr');
   const [pret, setPret] = useState(false);
   const [menu, setMenu] = useState(false);
+  const tarif = useTarif();
+  const prix = `${tarif.currency}${tarif.discountPrice}`;
 
   // carrousel
   const [ecran, setEcran] = useState(0);
@@ -148,7 +171,7 @@ export default function Accueil({ nombreRessources }: { nombreRessources: number
               </div>
               <div className="ac-portrait">
                 <img src="/alban.jpg" alt={t('Alban, professeur de français', 'Alban, French teacher')} />
-                <div className="ac-carte-prix"><strong>$38</strong><span>/ 50 min</span></div>
+                <div className="ac-carte-prix"><strong>{prix}</strong><span>/ {tarif.duration}</span></div>
                 <div className="ac-carte-avis">
                   <div className="ac-etiquette">{t("Ce qu'en disent mes élèves", 'What my students say')}</div>
                   <p>{t('Plus de deux ans de cours ensemble. Il est attentif, patient, et il a nettement accéléré mon apprentissage.',
@@ -236,8 +259,8 @@ export default function Accueil({ nombreRessources }: { nombreRessources: number
           <div className="ac-etapes suite">
             <div className="ac-etape">
               <h3>{t('Vous me dites où vous en êtes', 'You tell me where you are')}</h3>
-              <p>{t('Par le formulaire ou via Preply : votre niveau estimé, vos objectifs, vos disponibilités et votre fuseau horaire.',
-                    'Through the form or via Preply: your estimated level, your goals, your availability and your time zone.')}</p>
+              <p>{t('Au premier message sur Preply : votre niveau estimé, vos objectifs, vos disponibilités et votre fuseau horaire.',
+                    'In your first message on Preply: your estimated level, your goals, your availability and your time zone.')}</p>
             </div>
             <div className="ac-etape">
               <h3>{t('On fixe un créneau', 'We set a time')}</h3>
@@ -275,9 +298,13 @@ export default function Accueil({ nombreRessources }: { nombreRessources: number
             </div>
             <div className="ac-tarif">
               <div className="ac-label">{t('Tarif', 'Rate')}</div>
-              <div className="ac-montant">$38 <span>/ 50 min</span></div>
-              <p>{t('En contact direct, sans frais de plateforme. Les cours réservés via Preply suivent la tarification de Preply, frais de service inclus.',
-                    "Booking directly, with no platform fees. Lessons booked through Preply follow Preply's own pricing, service fees included.")}</p>
+              <div className="ac-montant">
+                {tarif.pourcentage > 0 && <s className="ac-montant-ancien">{tarif.currency}{tarif.realPrice}</s>}
+                {prix} <span>/ {tarif.duration}</span>
+                {tarif.pourcentage > 0 && <b className="ac-montant-remise">−{tarif.pourcentage}%</b>}
+              </div>
+              <p>{t("Tarif de mon profil Preply, relevé en direct. Des frais de service Preply s'ajoutent pour l'élève.",
+                    'The rate from my Preply profile, read live. Preply service fees are added for the student.')}</p>
               <a href="/reserver.html" className="ac-btn ac-rouge">{t('Réserver un cours →', 'Book a lesson →')}</a>
             </div>
           </div>
@@ -387,7 +414,7 @@ export default function Accueil({ nombreRessources }: { nombreRessources: number
 
       {/* ---------- barre de réservation (mobile) ---------- */}
       <div className="ac-barre-mobile">
-        <div>{t('Cours de 50 min', '50-minute lesson')}<strong>$38</strong></div>
+        <div>{t(`Cours de ${tarif.duration}`, `${tarif.duration} lesson`)}<strong>{prix}</strong></div>
         <a href="/reserver.html" className="ac-btn ac-rouge">{t('Réserver', 'Book')}</a>
       </div>
     </div>
@@ -556,6 +583,8 @@ html:has(.accueil),body:has(.accueil){background:#fff7ee}
 .ac-label{align-self:flex-start;padding:1px 12px;border:2px solid #fff;border-radius:99px;background:var(--lime);color:var(--ink);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
 .ac-montant{font-family:var(--titre);font-size:3.8rem;font-weight:800;line-height:1;letter-spacing:-.03em}
 .ac-montant span{font-family:var(--sans);font-size:1rem;font-weight:500;letter-spacing:0;opacity:.75}
+.ac-montant-ancien{margin-right:.22em;font-size:.55em;opacity:.55;text-decoration-color:var(--pink);text-decoration-thickness:.06em}
+.ac-montant-remise{display:inline-block;margin-left:.2em;padding:.04em .3em .1em;background:var(--lime);color:var(--ink);border:.055em solid var(--ink);border-radius:.22em;font-size:.32em;line-height:1.3;rotate:-3deg;vertical-align:.5em}
 .ac-tarif p{font-size:.95rem;color:rgba(255,255,255,.78)}
 .ac-tarif .ac-btn{align-self:flex-start;margin-top:auto;border-color:#fff}
 
