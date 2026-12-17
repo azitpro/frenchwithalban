@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qu'est-ce que, quoi, ce que ou ce qui ? — French with Alban</title>
+<meta name="description" content="Qu'est-ce que, quoi, ce que ou ce qui ? 30 phrases à compléter pour choisir la bonne forme, avec correction expliquée à chaque réponse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* charte du site (pied de page) */
+  --cream: #faf7f2; --navy: #0d2b45; --red: #c0392b; --gold: #c9972a;
+  /* style acidulé */
+  --ink: #1b1340; --soft: #564f70; --bg: #fff7ee;
+  --lime: #c8f560; --pink: #ff5fa2; --orange: #ff8a3d; --lemon: #ffe45c; --aqua: #3ee0c6; --violet: #7c5cff;
+  --radius: 18px; --shadow: 5px 5px 0 var(--ink);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: 'Inter', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+/* ---------- ORDRE OFFICIEL DES COULEURS ----------
+   1 citron vert · 2 rose · 3 turquoise · 4 jaune · 5 orange · 6 violet, puis on recommence.
+   « .suite » : les enfants directs suivent cet ordre ; « .suite-sections » : ses <section> le suivent.
+   Chaque rang définit --c (fond) et --c-texte (texte lisible dessus). Ne pas attribuer de couleur à la main. */
+.suite > :nth-child(6n+1), .suite-sections > section:nth-of-type(6n+1) { --c: var(--lime);   --c-texte: var(--ink); }
+.suite > :nth-child(6n+2), .suite-sections > section:nth-of-type(6n+2) { --c: var(--pink);   --c-texte: #fff; }
+.suite > :nth-child(6n+3), .suite-sections > section:nth-of-type(6n+3) { --c: var(--aqua);   --c-texte: var(--ink); }
+.suite > :nth-child(6n+4), .suite-sections > section:nth-of-type(6n+4) { --c: var(--lemon);  --c-texte: var(--ink); }
+.suite > :nth-child(6n+5), .suite-sections > section:nth-of-type(6n+5) { --c: var(--orange); --c-texte: #fff; }
+.suite > :nth-child(6n),   .suite-sections > section:nth-of-type(6n)   { --c: var(--violet); --c-texte: #fff; }
+
+/* ---------- EN-TÊTE ACIDULÉ ----------
+   Même structure et même comportement que l'en-tête de l'accueil (app/_accueil/Accueil.tsx),
+   habillé du style acidulé, avec le logo « empilé ». */
+.ac-entete { position: sticky; top: 0; z-index: 40; color: var(--ink); background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 3px solid var(--ink); font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; }
+.ac-wrap { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+.ac-barre { display: flex; align-items: center; gap: 22px; height: 76px; }
+.ac-logo { display: flex; align-items: center; gap: .28em; margin-right: auto; white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 26px; line-height: 1; }
+.logo-hex { width: 1.3em; height: 1.53em; flex: none; rotate: -12deg; filter: drop-shadow(.07em .1em 0 var(--ink)); overflow: visible; }
+.logo-pile { display: flex; flex-direction: column; align-items: flex-start; gap: .12em; }
+.logo-pile small { font-family: 'Inter', sans-serif; font-weight: 700; font-size: max(8.5px, .36em); letter-spacing: .16em; text-transform: uppercase; color: var(--soft); padding-left: .15em; }
+.logo-nom { display: inline-block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -.03em; color: var(--ink); background: var(--lime); border: .065em solid var(--ink); border-radius: .2em; padding: 0 .16em .04em; box-shadow: .07em .07em 0 var(--ink); rotate: -2deg; }
+.ac-nav { display: flex; gap: 6px; font-size: .95rem; font-weight: 600; }
+.ac-nav a { color: var(--ink); text-decoration: none; padding: 6px 14px; border-radius: 99px; border: 2px solid transparent; transition: background .15s, border-color .15s; }
+.ac-nav a:hover { background: var(--lemon); border-color: var(--ink); }
+.ac-nav a[aria-current] { background: var(--lime); border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.ac-langue { display: flex; gap: 2px; padding: 2px; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff; box-shadow: 2px 2px 0 var(--ink); }
+.ac-langue button { border: none; background: none; padding: 3px 10px; border-radius: 99px; font: 700 .78rem 'Inter', sans-serif; color: var(--ink); cursor: pointer; }
+.ac-langue button.on { background: var(--ink); color: #fff; }
+.ac-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: .95rem; padding: 10px 22px; border-radius: 99px; white-space: nowrap; text-decoration: none; transition: translate .15s, box-shadow .15s; }
+.ac-rouge { background: var(--pink); color: #fff; border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.ac-btn:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
+.ac-burger { display: none; width: 42px; height: 42px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; place-items: center; }
+.ac-burger i { display: block; width: 18px; height: 2.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink); }
+.ac-menu { display: none; }
+.ac-entete :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ac-nav a, .ac-btn { transition: none; } }
+@media (max-width: 1060px) { .ac-nav { gap: 2px; } .ac-nav a { padding: 6px 10px; } .ac-barre { gap: 14px; } }
+@media (max-width: 900px) {
+  .ac-wrap { padding: 0 20px; }
+  .ac-barre { height: 64px; gap: 12px; }
+  .ac-logo { font-size: 21px; }
+  .ac-nav, .ac-btn-entete { display: none; }
+  .ac-burger { display: grid; }
+  .ac-menu:not([hidden]) { display: grid; gap: 8px; padding: 12px 20px 20px; border-top: 2px solid var(--ink); background: var(--bg); }
+  .ac-menu a { padding: 10px 14px; font-weight: 600; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); text-decoration: none; }
+  .ac-menu a[aria-current] { background: var(--lime); }
+  .ac-menu .ac-btn { margin-top: 6px; padding: 12px 22px; background: var(--pink); color: #fff; border-width: 2.5px; }
+}
+.ac-burger, .ac-langue { flex: none; }
+@media (max-width: 370px) {
+  .ac-wrap { padding: 0 12px; }
+  .ac-barre { gap: 6px; }
+  .ac-logo { font-size: 19px; }
+  .ac-langue button { padding: 3px 6px; font-size: .72rem; }
+  .ac-burger { width: 38px; height: 38px; }
+}
+
+/* ---------- MISE EN PAGE ---------- */
+.page {
+  background:
+    radial-gradient(circle at 6% 3%, rgba(200,245,96,.55) 0, transparent 20%),
+    radial-gradient(circle at 97% 12%, rgba(62,224,198,.28) 0, transparent 20%),
+    radial-gradient(circle at 3% 48%, rgba(255,95,162,.2) 0, transparent 18%),
+    radial-gradient(circle at 98% 70%, rgba(255,228,92,.42) 0, transparent 20%),
+    radial-gradient(circle at 10% 94%, rgba(124,92,255,.16) 0, transparent 20%);
+  overflow: hidden;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+section { padding: 52px 0; }
+.titre-section { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+/* hexagone penché devant chaque titre (le numéro de l'exercice est déjà dans le titre) */
+.hex-penche { width: 34px; height: 40px; flex: none; rotate: -12deg; filter: drop-shadow(2px 3px 0 var(--ink)); }
+h2 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 2.2rem; line-height: 1.1; letter-spacing: -0.02em; }
+.intro { color: var(--soft); max-width: 680px; margin: -6px 0 26px; font-size: 1.05rem; }
+/* consigne : en français, la traduction anglaise d'origine reste affichée en dessous */
+.intro .aide-en { display: block; font-style: italic; font-size: .95em; }
+
+/* ---------- FIL D'ARIANE ---------- */
+.fil { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font-size: .85rem; font-weight: 600; text-decoration: none; box-shadow: 2px 2px 0 var(--ink); transition: background .15s; }
+.fil:hover { background: var(--lemon); }
+
+/* ---------- HÉROS ---------- */
+.hero { padding: 44px 0 30px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.pastilles { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.pastille { display: inline-block; padding: 5px 14px; border: 2.5px solid var(--ink); border-radius: 99px; font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; box-shadow: 2px 2px 0 var(--ink); background: var(--c); color: var(--c-texte); }
+.pastille:nth-child(3n+1) { rotate: -3deg; }
+.pastille:nth-child(3n+2) { rotate: 2deg; }
+.pastille:nth-child(3n) { rotate: -1deg; }
+h1 { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 4.4rem; line-height: 1.05; letter-spacing: -0.035em; margin-bottom: 22px; }
+h1 mark { background: var(--aqua); color: var(--ink); padding: 0 .12em; border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); border: 3px solid var(--ink); display: inline-block; rotate: -2deg; }
+h1 mark + mark { rotate: 2deg; }
+h1 .petit { display: block; font-size: .5em; color: var(--violet); margin-top: .45em; letter-spacing: -0.02em; }
+.lead { font-size: 1.18rem; color: var(--soft); max-width: 520px; }
+
+.apercu { position: relative; background: #fff; border: 3px solid var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 var(--ink); padding: 30px 28px 26px; rotate: 2deg; }
+.apercu-lignes { list-style: none; display: grid; gap: 14px; }
+.apercu-lignes li { display: grid; justify-items: start; gap: 6px; padding: 12px 16px 14px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--bg); box-shadow: 3px 3px 0 var(--ink); }
+.apercu-lignes li:nth-child(2) { margin-left: 22px; }
+.apercu-regle { padding: 1px 12px; border: 2px solid var(--ink); border-radius: 99px; background: var(--c); color: var(--c-texte); font-size: .85rem; font-weight: 700; }
+.apercu-phrase { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; }
+.apercu-phrase b { font-weight: 800; background: var(--c); color: var(--c-texte); border: 2.5px solid var(--ink); border-radius: 8px; padding: 0 6px; }
+.autocollant { position: absolute; top: -20px; right: -16px; background: var(--orange); color: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 8px 16px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.2rem; rotate: 12deg; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+
+/* ---------- EXERCICES ---------- */
+.quiz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.q { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); padding: 16px 20px 12px; box-shadow: 3px 3px 0 var(--ink); }
+/* une fois répondu : fond citron vert si juste, rose si faux (le bouton choisi porte .juste ou .faux) */
+.q:has(.opts .juste) { background: #ecffc4; }
+.q:has(.opts .faux) { background: #ffe1ee; }
+.enonce { font-size: 1.1rem; font-weight: 500; line-height: 1.55; margin-bottom: 12px; }
+.enonce .num { display: inline-block; min-width: 34px; margin-right: 10px; padding: 0 6px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--c); color: var(--c-texte); font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: .95rem; text-align: center; box-shadow: 2px 2px 0 var(--ink); rotate: -4deg; }
+.enonce .trou { display: inline-block; min-width: 62px; padding: 0 6px; border-bottom: 3px dashed var(--violet); text-align: center; font-weight: 800; line-height: 1.3; }
+/* le script colore le mot du trou ; le style acidulé remplace ces couleurs */
+.q:has(.opts .juste) .trou { color: var(--ink) !important; background: var(--lime); border: 2px solid var(--ink); border-radius: 8px; }
+.q:has(.opts .faux) .trou { color: #fff !important; background: #e0337f; border: 2px solid var(--ink); border-radius: 8px; }
+.opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.opts button { min-width: 66px; font: 700 1rem 'Inter', sans-serif; padding: 7px 16px; border-radius: 12px; border: 2.5px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); transition: translate .12s; }
+.opts button:hover:not(:disabled) { translate: -1px -1px; background: var(--lemon); }
+.opts button:disabled { cursor: default; opacity: .55; }
+.opts button.juste { background: var(--lime); opacity: 1; }
+.opts button.faux { background: var(--pink); color: #fff; opacity: 1; text-decoration: line-through; }
+.expl { margin-top: 10px; min-height: 1.4em; font-size: .92rem; font-weight: 500; font-style: italic; color: var(--soft); }
+.score-barre { margin-top: 26px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--ink); color: #fff; border-radius: var(--radius); padding: 16px 24px; box-shadow: 6px 6px 0 var(--aqua); min-height: 76px; }
+.score-barre .btn { font: 700 .95rem 'Inter', sans-serif; padding: 10px 18px; border-radius: 99px; border: 2.5px solid #fff; background: var(--pink); color: #fff; cursor: pointer; transition: translate .15s; }
+.score-barre .btn:hover { translate: -1px -1px; }
+.score { margin-left: auto; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1; }
+
+/* ---------- PIED DE PAGE ----------
+   Fond encre, liseré tricolore en haut, bouton de signalement. Même bloc sur toutes les pages. */
+.ac-pied { background: var(--ink); color: #fff; text-align: left; font-size: .9rem; }
+.ac-pied::before { content: ""; display: block; height: 6px; background: linear-gradient(90deg, #002395 0 33.34%, #fff 33.34% 66.67%, #ED2939 66.67%); }
+.ac-pied-wrap { max-width: 1180px; margin: 0 auto; padding: 30px 40px 24px; display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 26px 32px; align-items: start; }
+.ac-pied-marque { display: flex; align-items: flex-start; gap: 14px; }
+.ac-pied-hex { width: 30px; height: 35px; flex: none; rotate: -12deg; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.4)); }
+.ac-pied-nom { display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; }
+.ac-pied-nom b { display: inline-block; padding: 0 6px 1px; background: var(--lime); color: var(--ink); border-radius: 6px; rotate: -2deg; }
+.ac-pied-slogan { margin: 7px 0 0; max-width: 300px; color: rgba(255,255,255,.7); font-size: .85rem; line-height: 1.5; }
+.ac-pied-liens { display: grid; gap: 6px; }
+.ac-pied :where(a) { color: #fff; text-decoration: none; }
+.ac-pied-liens a { width: fit-content; color: rgba(255,255,255,.85); border-bottom: 2px solid transparent; }
+.ac-pied-liens a:hover { color: var(--lime); border-bottom-color: var(--lime); }
+.ac-pied-actions { display: grid; gap: 12px; justify-items: start; }
+.ac-pied-signaler { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px; background: var(--lime); color: var(--ink); border: 2.5px solid var(--ink); border-radius: 99px; box-shadow: 3px 3px 0 rgba(255,255,255,.35); font-weight: 800; font-size: .88rem; transition: translate .15s, box-shadow .15s; }
+.ac-pied-signaler::before { content: "!"; display: grid; place-items: center; width: 19px; height: 19px; flex: none; border: 2px solid var(--ink); border-radius: 50%; font-size: .72rem; }
+.ac-pied-signaler:hover { translate: -1px -1px; box-shadow: 4px 4px 0 rgba(255,255,255,.5); }
+.ac-pied-legal { display: flex; gap: 12px; flex-wrap: wrap; font-size: .8rem; }
+.ac-pied-legal a { color: rgba(255,255,255,.6); text-decoration: underline; text-underline-offset: 3px; }
+.ac-pied-legal a:hover { color: #fff; }
+.ac-pied-bas { border-top: 1px solid rgba(255,255,255,.18); padding: 12px 40px; text-align: center; font-size: .75rem; color: rgba(255,255,255,.45); }
+@media (prefers-reduced-motion: reduce) { .ac-pied-signaler { transition: none; } }
+@media (max-width: 860px) {
+  .ac-pied-wrap { grid-template-columns: 1fr; gap: 20px; padding: 26px 20px 20px; }
+  .ac-pied-bas { padding: 12px 20px; }
+}
+/* fin pied de page */
+
+@media (prefers-reduced-motion: reduce) { .fil, .opts button, .score-barre .btn { transition: none; } }
+
+/* ---------- TABLETTE ---------- */
+@media (max-width: 960px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 44px; }
+  .apercu { max-width: 440px; rotate: 1deg; }
+  h1 { font-size: 3.6rem; }
+}
+/* ---------- MOBILE ---------- */
+@media (max-width: 720px) {
+  .wrap { padding: 0 20px; }
+  section { padding: 38px 0; }
+  .hero { padding: 30px 0 18px; }
+  h1 { font-size: 2.9rem; }
+  .lead { font-size: 1.05rem; }
+  h2 { font-size: 1.7rem; }
+  .hex-penche { width: 28px; height: 33px; }
+  .apercu { padding: 24px 20px 20px; }
+  .apercu-phrase { font-size: 1.4rem; }
+  .apercu-lignes li:nth-child(2) { margin-left: 12px; }
+  .autocollant { right: -6px; font-size: 1rem; }
+  .quiz { grid-template-columns: 1fr; }
+  .q { padding: 14px 16px 10px; }
+  .enonce { font-size: 1.02rem; }
+  .score-barre { padding: 14px 18px; }
+  footer { padding: 22px 20px; flex-direction: column; gap: 10px; text-align: center; }
+}
+@media (max-width: 400px) {
+  h1 { font-size: 2.5rem; }
+  .apercu-phrase { font-size: 1.22rem; }
+}
+
+/* ---------- EN-TÊTE TRICOLORE ----------
+   Fond en fondu doux bleu → blanc → rouge, et liseré bleu-blanc-rouge sous l'en-tête
+   (le liseré remplace l'ancien trait foncé du bas, encadré de deux traits foncés). */
+.ac-entete { background: linear-gradient(90deg, #c9d4ff 0%, #fff 35%, #fff 65%, #ffd0d4 100%); border-bottom: 0; }
+.ac-entete::after { content: ""; display: block; box-sizing: content-box; height: 6px; background: linear-gradient(90deg, #002395 0 33.34%, #fff 33.34% 66.67%, #ED2939 66.67%); border-top: 2px solid var(--ink); border-bottom: 3px solid var(--ink); }
+/* fin en-tête tricolore */
+</style>
+</head>
+<body>
+
+<!-- logo hexagone tricolore, réutilisé par <use> ; bandes découpées à la main (sans clipPath) pour un rendu identique partout -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="hex-drapeau" viewBox="0 0 24 28">
+    <polygon points="1,7 8,3.18 8,24.82 1,21" fill="#002395"/>
+    <polygon points="8,3.18 12,1 16,3.18 16,24.82 12,27 8,24.82" fill="#ffffff"/>
+    <polygon points="16,3.18 23,7 23,21 16,24.82" fill="#ED2939"/>
+    <polygon points="12,1 23,7 23,21 12,27 1,21 1,7" fill="none" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<header class="ac-entete">
+  <div class="ac-wrap ac-barre">
+    <a href="/" class="ac-logo">
+      <svg class="logo-hex" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
+      <span class="logo-pile"><small>French with</small> <span class="logo-nom">Alban</span></span>
+    </a>
+    <nav class="ac-nav" aria-label="Navigation principale">
+      <a href="/cours.html" class="t" data-fr="Cours" data-en="Lessons">Cours</a>
+      <a href="/planning_public.html" class="t" data-fr="Créneaux" data-en="Availability">Créneaux</a>
+      <a href="/ressources.html" class="t" aria-current="true" data-fr="Ressources" data-en="Resources">Ressources</a>
+      <a href="/apropos.html" class="t" data-fr="À propos" data-en="About">À propos</a>
+    </nav>
+    <div class="ac-langue" role="group" aria-label="Choix de la langue">
+      <button type="button" id="btn-fr" class="on" aria-pressed="true" title="Français">FR</button>
+      <button type="button" id="btn-en" aria-pressed="false" title="English">EN</button>
+    </div>
+    <a href="/reserver.html" class="ac-btn ac-rouge ac-btn-entete t" data-fr="Réserver" data-en="Book a lesson">Réserver</a>
+    <button type="button" class="ac-burger" aria-expanded="false" aria-controls="ac-menu" aria-label="Ouvrir le menu"><i></i></button>
+  </div>
+  <div id="ac-menu" class="ac-menu" hidden>
+    <a href="/cours.html" class="t" data-fr="Cours" data-en="Lessons">Cours</a>
+    <a href="/planning_public.html" class="t" data-fr="Créneaux" data-en="Availability">Créneaux</a>
+    <a href="/ressources.html" class="t" aria-current="true" data-fr="Ressources" data-en="Resources">Ressources</a>
+    <a href="/apropos.html" class="t" data-fr="À propos" data-en="About">À propos</a>
+    <a href="/reserver.html" class="ac-btn ac-rouge t" data-fr="Réserver un cours" data-en="Book a lesson">Réserver un cours</a>
+  </div>
+</header>
+
+<!-- Les phrases de l'exercice et les pronoms restent en français dans la version anglaise :
+     seuls les titres, les consignes et les libellés d'interface sont traduits.
+     Les corrections expliquées sont en anglais dans les deux versions (comme à l'origine). -->
+<main class="page suite-sections">
+
+  <!-- ===== HÉROS ===== -->
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <a class="fil t" href="/ressources.html#a1-a2" data-fr="← Ressources · Faux débutant" data-en="← Resources · Elementary">← Ressources · Faux débutant</a>
+        <div class="pastilles suite">
+          <span class="pastille t" data-fr="Grammaire" data-en="Grammar">Grammaire</span>
+          <span class="pastille t" data-fr="Exercices" data-en="Exercises">Exercices</span>
+          <span class="pastille">A1–A2</span>
+        </div>
+        <h1 class="t" data-html="1"
+            data-fr="&lt;mark&gt;Quoi&lt;/mark&gt;, &lt;mark&gt;ce que&lt;/mark&gt; ou &lt;mark&gt;ce qui&lt;/mark&gt; ?"
+            data-en="&lt;mark&gt;Quoi&lt;/mark&gt;, &lt;mark&gt;ce que&lt;/mark&gt; ou &lt;mark&gt;ce qui&lt;/mark&gt; ? &lt;span class=&quot;petit&quot;&gt;Four ways to say “what”&lt;/span&gt;"><mark>Quoi</mark>, <mark>ce que</mark> ou <mark>ce qui</mark> ?</h1>
+        <p class="lead t"
+           data-fr="Quatre façons de dire « what » en français. 30 phrases à compléter, avec correction expliquée à chaque réponse."
+           data-en="Four ways of saying “what” in French. 30 sentences to complete, with an explanation after every answer.">Quatre façons de dire « what » en français. 30 phrases à compléter, avec correction expliquée à chaque réponse.</p>
+      </div>
+      <div class="apercu" aria-hidden="true">
+        <span class="autocollant">quoi ?</span>
+        <ul class="apercu-lignes suite">
+          <li><span class="apercu-regle t" data-fr="question directe" data-en="direct question"><b>qu'est-ce que</b></span><span class="apercu-phrase"><b>Qu'est-ce que</b> tu fais ?</span></li>
+          <li><span class="apercu-regle t" data-fr="après une préposition" data-en="after a preposition"><b>quoi</b></span><span class="apercu-phrase">À <b>quoi</b> penses-tu ?</span></li>
+          <li><span class="apercu-regle t" data-fr="+ sujet" data-en="+ subject"><b>ce que</b></span><span class="apercu-phrase">Je sais <b>ce que</b> tu veux</span></li>
+          <li><span class="apercu-regle t" data-fr="+ verbe" data-en="+ verb"><b>ce qui</b></span><span class="apercu-phrase">Je sais <b>ce qui</b> se passe</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXERCICE 1 ===== -->
+  <section>
+    <div class="wrap">
+      <div class="titre-section">
+        <svg class="hex-penche" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
+        <h2 class="t" data-fr="Exercice 1 — Phrases 1 à 10" data-en="Exercise 1 — Sentences 1 to 10">Exercice 1 — Phrases 1 à 10</h2>
+      </div>
+      <p class="intro consigne t" data-html="1"
+         data-fr="Complétez avec « qu'est-ce que », « quoi », « ce que » ou « ce qui ». &lt;span class=&quot;aide-en&quot;&gt;Fill in the gap with « qu'est-ce que », « quoi », « ce que » or « ce qui ».&lt;/span&gt;"
+         data-en="Fill in the gap with « qu'est-ce que », « quoi », « ce que » or « ce qui ».">Complétez avec « qu'est-ce que », « quoi », « ce que » ou « ce qui ». <span class="aide-en">Fill in the gap with « qu'est-ce que », « quoi », « ce que » or « ce qui ».</span></p>
+      <div id="exo1" class="quiz"></div>
+      <div class="actions score-barre">
+        <button class="btn secondaire t" type="button" onclick="reinit(1)" data-fr="Recommencer" data-en="Start again">Recommencer</button>
+        <span class="score" id="score1" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXERCICE 2 ===== -->
+  <section>
+    <div class="wrap">
+      <div class="titre-section">
+        <svg class="hex-penche" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
+        <h2 class="t" data-fr="Exercice 2 — Phrases 11 à 20" data-en="Exercise 2 — Sentences 11 to 20">Exercice 2 — Phrases 11 à 20</h2>
+      </div>
+      <p class="intro consigne t" data-html="1"
+         data-fr="Attention à l'élision : devant une voyelle, « ce que » devient « ce qu' » et « qu'est-ce que » devient « qu'est-ce qu' ». &lt;span class=&quot;aide-en&quot;&gt;Watch out for elision: before a vowel, « ce que » becomes « ce qu' » and « qu'est-ce que » becomes « qu'est-ce qu' ».&lt;/span&gt;"
+         data-en="Watch out for elision: before a vowel, « ce que » becomes « ce qu' » and « qu'est-ce que » becomes « qu'est-ce qu' ».">Attention à l'élision : devant une voyelle, « ce que » devient « ce qu' » et « qu'est-ce que » devient « qu'est-ce qu' ». <span class="aide-en">Watch out for elision: before a vowel, « ce que » becomes « ce qu' » and « qu'est-ce que » becomes « qu'est-ce qu' ».</span></p>
+      <div id="exo2" class="quiz"></div>
+      <div class="actions score-barre">
+        <button class="btn secondaire t" type="button" onclick="reinit(2)" data-fr="Recommencer" data-en="Start again">Recommencer</button>
+        <span class="score" id="score2" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXERCICE 3 ===== -->
+  <section>
+    <div class="wrap">
+      <div class="titre-section">
+        <svg class="hex-penche" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
+        <h2 class="t" data-fr="Exercice 3 — Phrases 21 à 30" data-en="Exercise 3 — Sentences 21 to 30">Exercice 3 — Phrases 21 à 30</h2>
+      </div>
+      <p class="intro consigne t" data-html="1"
+         data-fr="Les quatre formes sont mélangées. &lt;span class=&quot;aide-en&quot;&gt;All four forms are mixed together.&lt;/span&gt;"
+         data-en="All four forms are mixed together.">Les quatre formes sont mélangées. <span class="aide-en">All four forms are mixed together.</span></p>
+      <div id="exo3" class="quiz"></div>
+      <div class="actions score-barre">
+        <button class="btn secondaire t" type="button" onclick="reinit(3)" data-fr="Recommencer" data-en="Start again">Recommencer</button>
+        <span class="score" id="score3" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ac-pied">
+  <div class="ac-pied-wrap">
+    <div class="ac-pied-marque">
+      <svg class="ac-pied-hex" aria-hidden="true" focusable="false"><use href="#hex-drapeau"/></svg>
+      <div>
+        <span class="ac-pied-nom">French with <b>Alban</b></span>
+        <p class="ac-pied-slogan t" data-fr="Cours de français en ligne, du débutant complet au niveau avancé." data-en="French lessons online, from complete beginner to advanced.">Cours de français en ligne, du débutant complet au niveau avancé.</p>
+      </div>
+    </div>
+    <nav class="ac-pied-liens" aria-label="Pied de page">
+      <a href="/cours.html" class="t" data-fr="Cours" data-en="Lessons">Cours</a>
+      <a href="/planning_public.html" class="t" data-fr="Créneaux" data-en="Availability">Créneaux</a>
+      <a href="/ressources.html" class="t" data-fr="Ressources" data-en="Resources">Ressources</a>
+      <a href="/apropos.html" class="t" data-fr="À propos" data-en="About">À propos</a>
+      <a href="/reserver.html" class="t" data-fr="Réserver un cours" data-en="Book a lesson">Réserver un cours</a>
+    </nav>
+    <div class="ac-pied-actions">
+      <a href="/signaler.html" class="ac-pied-signaler t" data-fr="Signaler un problème" data-en="Report a problem">Signaler un problème</a>
+      <div class="ac-pied-legal">
+        <a href="/mentions-legales.html" class="t" data-fr="Mentions légales" data-en="Legal notice">Mentions légales</a>
+        <a href="/confidentialite.html" class="t" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a>
+      </div>
+    </div>
+  </div>
+  <div class="ac-pied-bas">© 2026 · frenchwithalban.com</div>
+</footer>
+
+<!-- exercices : moteur repris de qui_que.html, avec explications bilingues -->
+<script>
+/* ---------- les phrases ----------
+   [ phrase à trou, bonne réponse, forme écrite dans le trou, explication bilingue ]
+   La forme écrite peut différer du bouton : élision (« ce qu' ») et majuscule en début de phrase.
+   Les phrases françaises ne sont jamais traduites ; seules les explications le sont. */
+var EXO1 = [
+  ["Dis-moi ___ tu veux.", "ce que", "ce que",
+   { fr: "Pas de question directe ici : « tu » est le sujet qui suit → ce que.",
+     en: "No direct question here: « tu » is the subject that follows → ce que." }],
+  ["De ___ parles-tu ?", "quoi", "quoi",
+   { fr: "Après une préposition (« de »), on emploie quoi.",
+     en: "After a preposition (« de »), use quoi." }],
+  ["Raconte-moi ___ est arrivé.", "ce qui", "ce qui",
+   { fr: "« est arrivé » est un verbe sans sujet exprimé → ce qui.",
+     en: "« est arrivé » is a verb with no stated subject → ce qui." }],
+  ["___ vous voulez boire ?", "qu'est-ce que", "Qu'est-ce que",
+   { fr: "Question directe, en tête de phrase → qu'est-ce que.",
+     en: "A direct question, at the start of the sentence → qu'est-ce que." }],
+  ["Tu fais ___ ce soir ?", "quoi", "quoi",
+   { fr: "Question orale : le mot interrogatif reste à sa place, après le verbe → quoi.",
+     en: "A spoken question: the question word stays in place, after the verb → quoi." }],
+  ["Voilà ___ me plaît dans cette ville.", "ce qui", "ce qui",
+   { fr: "« plaît » est le verbe et « me » son complément : le sujet manque → ce qui.",
+     en: "« plaît » is the verb and « me » its object: the subject is missing → ce qui." }],
+  ["___ il regarde à la télé ?", "qu'est-ce que", "Qu'est-ce qu'",
+   { fr: "Question directe → qu'est-ce que, élidé en « qu'est-ce qu' » devant « il ».",
+     en: "A direct question → qu'est-ce que, elided to « qu'est-ce qu' » before « il »." }],
+  ["___ nous cherchons, c'est un appartement calme.", "ce que", "Ce que",
+   { fr: "Mise en relief : « nous » est le sujet qui suit → ce que.",
+     en: "A highlighting structure: « nous » is the subject that follows → ce que." }],
+  ["Avec ___ est-ce qu'on ouvre cette boîte ?", "quoi", "quoi",
+   { fr: "Après la préposition « avec » → quoi.",
+     en: "After the preposition « avec » → quoi." }],
+  ["Je me demande ___ se passe.", "ce qui", "ce qui",
+   { fr: "Question indirecte après « je me demande » ; « se passe » est un verbe → ce qui.",
+     en: "An indirect question after « je me demande »; « se passe » is a verb → ce qui." }]
+];
+
+var EXO2 = [
+  ["Je ne comprends pas ___ tu dis.", "ce que", "ce que",
+   { fr: "« tu » est le sujet qui suit → ce que.",
+     en: "« tu » is the subject that follows → ce que." }],
+  ["___ tu fais dans la vie ?", "qu'est-ce que", "Qu'est-ce que",
+   { fr: "Question directe → qu'est-ce que. Pas d'élision devant « tu ».",
+     en: "A direct question → qu'est-ce que. No elision before « tu »." }],
+  ["___ est difficile, c'est la prononciation.", "ce qui", "Ce qui",
+   { fr: "« est » est un verbe sans sujet exprimé → ce qui.",
+     en: "« est » is a verb with no stated subject → ce qui." }],
+  ["Je ne sais pas ___ porter demain.", "quoi", "quoi",
+   { fr: "Devant un infinitif, on emploie quoi : « ne pas savoir quoi faire ».",
+     en: "Before an infinitive, use quoi: « ne pas savoir quoi faire »." }],
+  ["___ ça veut dire ?", "qu'est-ce que", "Qu'est-ce que",
+   { fr: "Question directe → qu'est-ce que.",
+     en: "A direct question → qu'est-ce que." }],
+  ["Il fait toujours ___ il veut.", "ce que", "ce qu'",
+   { fr: "« il » est le sujet qui suit → ce que, élidé en « ce qu' ».",
+     en: "« il » is the subject that follows → ce que, elided to « ce qu' »." }],
+  ["___ m'intéresse, c'est l'histoire.", "ce qui", "Ce qui",
+   { fr: "« intéresse » est le verbe et « m' » son complément : le sujet manque → ce qui.",
+     en: "« intéresse » is the verb and « m' » its object: the subject is missing → ce qui." }],
+  ["C'est ___, ton plat préféré ?", "quoi", "quoi",
+   { fr: "Question orale avec « c'est » → quoi.",
+     en: "A spoken question with « c'est » → quoi." }],
+  ["___ tu as mangé ce midi ?", "qu'est-ce que", "Qu'est-ce que",
+   { fr: "Question directe → qu'est-ce que.",
+     en: "A direct question → qu'est-ce que." }],
+  ["Fais ___ tu peux.", "ce que", "ce que",
+   { fr: "« tu » est le sujet qui suit → ce que.",
+     en: "« tu » is the subject that follows → ce que." }]
+];
+
+var EXO3 = [
+  ["Je ne sais pas ___ le dérange.", "ce qui", "ce qui",
+   { fr: "« dérange » est le verbe et « le » son complément : le sujet manque → ce qui.",
+     en: "« dérange » is the verb and « le » its object: the subject is missing → ce qui." }],
+  ["Elle a besoin de ___ ?", "quoi", "quoi",
+   { fr: "Après la préposition « de » → quoi.",
+     en: "After the preposition « de » → quoi." }],
+  ["___ j'aime, c'est voyager.", "ce que", "Ce que",
+   { fr: "« j' » est le sujet qui suit → ce que. Pas d'élision devant « j' ».",
+     en: "« j' » is the subject that follows → ce que. No elision before « j' »." }],
+  ["___ nous allons visiter ?", "qu'est-ce que", "Qu'est-ce que",
+   { fr: "Question directe → qu'est-ce que.",
+     en: "A direct question → qu'est-ce que." }],
+  ["À ___ penses-tu ?", "quoi", "quoi",
+   { fr: "Après la préposition « à » → quoi.",
+     en: "After the preposition « à » → quoi." }],
+  ["Tu peux prendre ___ reste.", "ce qui", "ce qui",
+   { fr: "« reste » est un verbe sans sujet exprimé → ce qui.",
+     en: "« reste » is a verb with no stated subject → ce qui." }],
+  ["___ elles font le week-end ?", "qu'est-ce que", "Qu'est-ce qu'",
+   { fr: "Question directe, élidée devant « elles » → qu'est-ce qu'.",
+     en: "A direct question, elided before « elles » → qu'est-ce qu'." }],
+  ["Tu sais ___ elle prépare ?", "ce que", "ce qu'",
+   { fr: "Question indirecte : « elle » est le sujet qui suit → ce que, élidé en « ce qu' ».",
+     en: "An indirect question: « elle » is the subject that follows → ce que, elided to « ce qu' »." }],
+  ["Il y a ___ dans ton sac ?", "quoi", "quoi",
+   { fr: "Question orale : le mot reste après le verbe → quoi.",
+     en: "A spoken question: the word stays after the verb → quoi." }],
+  ["Je vais te montrer ___ j'ai acheté.", "ce que", "ce que",
+   { fr: "« j' » est le sujet qui suit → ce que, sans élision.",
+     en: "« j' » is the subject that follows → ce que, with no elision." }]
+];
+
+var OPTIONS = ["qu'est-ce que", "quoi", "ce que", "ce qui"];
+var scores = { 1: 0, 2: 0, 3: 0 };
+
+function construit(n, data, options) {
+  var c = document.getElementById('exo' + n);
+  c.innerHTML = '';
+  scores[n] = 0;
+  document.getElementById('score' + n).textContent = '';
+
+  data.forEach(function (item, i) {
+    var phrase = item[0], bonne = item[1], forme = item[2], expl = item[3];
+    var d = document.createElement('div');
+    d.className = 'q';
+
+    var e = document.createElement('div');
+    e.className = 'enonce';
+    // l'espace qui suit le trou est isolée : on la retire quand la forme est élidée,
+    // sinon on lirait « Qu'est-ce qu' il regarde » au lieu de « Qu'est-ce qu'il regarde »
+    e.innerHTML = '<span class="num">' + (i + 1) + '.</span>' +
+      phrase.replace(/___( ?)/, function (tout, espace) {
+        return '<span class="trou" id="trou' + n + '-' + i + '">&nbsp;</span>' +
+          (espace ? '<span class="espace" id="esp' + n + '-' + i + '"> </span>' : '');
+      });
+    d.appendChild(e);
+
+    var box = document.createElement('div');
+    box.className = 'opts';
+    var ex = document.createElement('div');
+    ex.className = 'expl';
+
+    options.forEach(function (mot) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = mot;
+      b.addEventListener('click', function () {
+        box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+        var trou = document.getElementById('trou' + n + '-' + i);
+        if (mot === bonne) {
+          b.classList.add('juste');
+          scores[n]++;
+          trou.style.color = '#2f7d51';
+        } else {
+          b.classList.add('faux');
+          box.querySelectorAll('button').forEach(function (x) {
+            if (x.textContent === bonne) x.classList.add('juste');
+          });
+          trou.style.color = '#c0392b';
+        }
+        // le trou reçoit la forme réellement écrite : élision et majuscule comprises
+        trou.textContent = forme;
+        // l'espace est retirée du texte, pas seulement masquée : la phrase reste juste si on la copie
+        var esp = document.getElementById('esp' + n + '-' + i);
+        if (esp) esp.textContent = forme.slice(-1) === "'" ? '' : ' ';
+        // l'explication devient traduisible : appliquer() la remettra dans la bonne langue
+        ex.classList.add('t');
+        ex.setAttribute('data-fr', expl.fr);
+        ex.setAttribute('data-en', expl.en);
+        ex.textContent = expl[LANG];
+        document.getElementById('score' + n).textContent = scores[n] + ' / ' + data.length;
+      });
+      box.appendChild(b);
+    });
+
+    d.appendChild(box);
+    d.appendChild(ex);
+    c.appendChild(d);
+  });
+}
+
+function reinit(n) {
+  if (n === 1) construit(1, EXO1, OPTIONS);
+  if (n === 2) construit(2, EXO2, OPTIONS);
+  if (n === 3) construit(3, EXO3, OPTIONS);
+}
+
+reinit(1);
+reinit(2);
+reinit(3);
+</script>
+
+<script>
+var LANG = 'fr';
+var btnFr = document.getElementById('btn-fr');
+var btnEn = document.getElementById('btn-en');
+
+/* ---------- en-tête : menu mobile et libellés d'accessibilité ---------- */
+var burger = document.querySelector('.ac-burger');
+var menu = document.getElementById('ac-menu');
+var LIBELLES = {
+  nav: { fr: 'Navigation principale', en: 'Main navigation' },
+  langue: { fr: 'Choix de la langue', en: 'Language' },
+  ouvrir: { fr: 'Ouvrir le menu', en: 'Open menu' },
+  fermer: { fr: 'Fermer le menu', en: 'Close menu' },
+  titre: { fr: "Qu'est-ce que, quoi, ce que ou ce qui ? — French with Alban", en: "Qu'est-ce que, quoi, ce que or ce qui? — French with Alban" }
+};
+function majBurger() {
+  var ouvert = !menu.hidden;
+  burger.setAttribute('aria-expanded', String(ouvert));
+  burger.setAttribute('aria-label', LIBELLES[ouvert ? 'fermer' : 'ouvrir'][LANG]);
+}
+burger.addEventListener('click', function () { menu.hidden = !menu.hidden; majBurger(); });
+
+/* ---------- langue (même mécanisme que les autres pages) ---------- */
+function appliquer(lang) {
+  LANG = lang;
+  document.querySelectorAll('.t').forEach(function (el) {
+    var txt = el.getAttribute('data-' + lang);
+    if (txt === null) return;
+    if (el.getAttribute('data-html')) el.innerHTML = txt; else el.textContent = txt;
+  });
+  document.querySelectorAll('img[data-alt-en]').forEach(function (img) { img.alt = img.getAttribute('data-alt-' + lang); });
+  document.documentElement.lang = lang;
+  document.title = LIBELLES.titre[lang];
+  btnFr.classList.toggle('on', lang === 'fr');
+  btnEn.classList.toggle('on', lang === 'en');
+  btnFr.setAttribute('aria-pressed', String(lang === 'fr'));
+  btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+  document.querySelector('.ac-nav').setAttribute('aria-label', LIBELLES.nav[lang]);
+  document.querySelector('.ac-langue').setAttribute('aria-label', LIBELLES.langue[lang]);
+  majBurger();
+  try { localStorage.setItem('fwa-lang', lang); } catch (e) {}
+}
+
+var choix = null;
+try {
+  var enr = localStorage.getItem('fwa-lang');
+  if (enr === 'fr' || enr === 'en') choix = enr;
+} catch (e) {}
+if (!choix) choix = (navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
+appliquer(choix);
+btnFr.addEventListener('click', function () { appliquer('fr'); });
+btnEn.addEventListener('click', function () { appliquer('en'); });
+</script>
+</body>
+</html>

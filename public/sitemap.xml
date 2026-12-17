@@ -73,6 +73,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://frenchwithalban.com/quoi_ce_que_ce_qui.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://frenchwithalban.com/genre_terminaison.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
