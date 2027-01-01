@@ -30,6 +30,11 @@ export function lettreDe(points: number): Note {
   return NOTES.find((n) => POINTS[n] <= Math.round(points)) ?? 'F';
 }
 
+/** Durées de cours proposées, en minutes : sans elles, pas de net horaire. */
+export const DUREES = [25, 50] as const;
+export type Duree = (typeof DUREES)[number];
+export const DUREE_DEFAUT: Duree = 50;
+
 export const NOM_MAX = 60;
 export const TEXTE_MAX = 120;
 export const ELEVES_MAX = 300;
@@ -44,6 +49,10 @@ export type EleveRoster = {
   devise: Devise;
   /** Cours par semaine : 0,5 pour un cours toutes les deux semaines. */
   frequence: number;
+  /** Durée d'un cours, en minutes. */
+  duree: Duree;
+  /** L'élève ne prend plus de cours : gardé pour mémoire, mais hors des totaux. */
+  parti: boolean;
   /** Note attribuée à la main, ou null tant que l'élève n'est pas évalué. */
   assiduite: Note | null;
   /** Gardés pour mémoire, hors du tableau : « juin 2026 », « À sortir ». */
@@ -95,18 +104,35 @@ export function sansUrssaf(e: EleveRoster, r: Reglages): number {
   return sansCommission(e, r) * (1 - r.cotisationsUrssaf);
 }
 
+/** Ce que rapporte une heure de cours avec cet élève, une fois tout déduit. */
+export function netHoraire(e: EleveRoster, r: Reglages): number {
+  return sansUrssaf(e, r) * (60 / e.duree);
+}
+
 export type LigneRoster = EleveRoster & {
   sansCommission: number;
   sansUrssaf: number;
   /** Revenu hebdomadaire net de tout, pour les totaux. */
   hebdo: number;
+  /** Net par heure de cours : comparable d'un élève à l'autre, quelle que soit la durée. */
+  netHoraire: number;
+  /** Heures de cours par semaine. */
+  heures: number;
 };
 
 export type Totaux = {
   nbEleves: number;
   frequence: number;
+  /** Heures de cours par semaine, durées comprises. */
+  heures: number;
   hebdo: number;
   mensuel: number;
+  /**
+   * Net moyen par heure de cours : le total hebdomadaire divisé par les heures
+   * travaillées, et non la moyenne des élèves — sans quoi un élève pris une fois
+   * par mois pèserait autant qu'un élève hebdomadaire.
+   */
+  netHoraireMoyen: number | null;
   /** Moyenne des notes, en points sur quatre. */
   assiduiteMoyenne: number | null;
 };
@@ -131,17 +157,32 @@ function comparer(a: LigneRoster, b: LigneRoster, tri: Tri): number {
   }
 }
 
-/** Lignes calculées et triées, plus les totaux. */
-export function calculer(roster: Roster, tri: Tri = 'sansUrssaf', sens: Sens = 'desc'): { lignes: LigneRoster[]; totaux: Totaux } {
+/**
+ * Lignes calculées et triées, plus les totaux.
+ * Les élèves partis sortent à part : ils restent consultables, mais ne comptent
+ * dans aucun total — un roster qui additionne des élèves qu'on n'a plus ment.
+ */
+export function calculer(
+  roster: Roster,
+  tri: Tri = 'sansUrssaf',
+  sens: Sens = 'desc',
+): { lignes: LigneRoster[]; partis: LigneRoster[]; totaux: Totaux } {
   const { reglages } = roster;
 
-  const lignes: LigneRoster[] = roster.eleves.map((e) => {
+  const toutes: LigneRoster[] = roster.eleves.map((e) => {
     const net = sansUrssaf(e, reglages);
-    return { ...e, sansCommission: sansCommission(e, reglages), sansUrssaf: net, hebdo: net * e.frequence };
+    return {
+      ...e,
+      sansCommission: sansCommission(e, reglages),
+      sansUrssaf: net,
+      hebdo: net * e.frequence,
+      netHoraire: netHoraire(e, reglages),
+      heures: e.frequence * (e.duree / 60),
+    };
   });
 
   const signe = sens === 'asc' ? 1 : -1;
-  lignes.sort((a, b) => {
+  toutes.sort((a, b) => {
     // un élève sans assiduité n'a pas sa place en tête du classement
     if (tri === 'assiduite') {
       if (a.assiduite === null && b.assiduite !== null) return 1;
@@ -150,16 +191,23 @@ export function calculer(roster: Roster, tri: Tri = 'sansUrssaf', sens: Sens = '
     return comparer(a, b, tri) * signe || a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
   });
 
+  const lignes = toutes.filter((l) => !l.parti);
+  const partis = toutes.filter((l) => l.parti);
+
   const notees = lignes.map((l) => l.assiduite).filter((n): n is Note => n !== null).map((n) => POINTS[n]);
   const hebdo = lignes.reduce((s, l) => s + l.hebdo, 0);
+  const heures = lignes.reduce((s, l) => s + l.heures, 0);
 
   return {
     lignes,
+    partis,
     totaux: {
       nbEleves: lignes.length,
       frequence: lignes.reduce((s, l) => s + l.frequence, 0),
+      heures,
       hebdo,
       mensuel: hebdo * reglages.semainesParMois,
+      netHoraireMoyen: heures > 0 ? hebdo / heures : null,
       assiduiteMoyenne: notees.length ? notees.reduce((s, n) => s + n, 0) / notees.length : null,
     },
   };
@@ -226,6 +274,9 @@ export function validerRoster(brut: unknown): { ok: true; value: Roster } | { ok
       tarif: nombrePositif(e.tarif, TARIF_MAX, 0),
       devise: DEVISES.includes(e.devise as Devise) ? (e.devise as Devise) : 'EUR',
       frequence: nombrePositif(e.frequence, FREQUENCE_MAX, 1),
+      // une fiche enregistrée avant ces deux champs reste valide : cours de 50 min, élève présent
+      duree: DUREES.includes(Number(e.duree) as Duree) ? (Number(e.duree) as Duree) : DUREE_DEFAUT,
+      parti: e.parti === true,
       assiduite: noteValide(e.assiduite),
       derniereAugmentation: texteCourt(e.derniereAugmentation, TEXTE_MAX),
       note: texteCourt(e.note, TEXTE_MAX),
@@ -369,6 +420,9 @@ export function lireCsv(texte: string): { ok: true; eleves: EleveRoster[]; ignor
       plateforme: cellule('plateforme').trim().toLowerCase() === 'preply' ? 'Preply' : 'Direct',
       tarif: tarif.tarif,
       devise: tarif.devise,
+      // le CSV ne porte ni la durée ni les départs : à régler ensuite dans le tableau
+      duree: DUREE_DEFAUT,
+      parti: false,
       frequence: frequence && frequence > 0 && frequence <= FREQUENCE_MAX ? frequence : 1,
       assiduite: lireAssiduite(cellule('assiduite')),
       derniereAugmentation: texteCourt(cellule('augmentation'), TEXTE_MAX),

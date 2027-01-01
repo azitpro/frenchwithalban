@@ -4,10 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { AdminShell } from '../admin-ui';
 import { useDocumentEnregistre } from '../use-document';
 import {
-  DEVISES, EMPTY_ROSTER, NOM_MAX, NOTES, PLATEFORMES, SYMBOLE, TEXTE_MAX,
+  DEVISES, DUREES, DUREE_DEFAUT, EMPTY_ROSTER, NOM_MAX, NOTES, PLATEFORMES, SYMBOLE, TEXTE_MAX,
   calculer, decoderCsv, lettreDe, lireCsv, nouvelId,
 } from '@/lib/roster';
-import type { Devise, EleveRoster, LigneRoster, Note, Plateforme, Reglages, Roster, Sens, Tri } from '@/lib/roster';
+import type { Devise, Duree, EleveRoster, LigneRoster, Note, Plateforme, Reglages, Roster, Sens, Tri } from '@/lib/roster';
 
 // Page protégée par proxy.ts (authentification HTTP Basic) : le navigateur envoie le même
 // mot de passe à /api/admin/roster.
@@ -117,7 +117,7 @@ export default function AdminPricing() {
   const [survol, setSurvol] = useState(false);
   const [nomFichier, setNomFichier] = useState('');
 
-  const { lignes, totaux } = useMemo(() => calculer(roster, tri, sens), [roster, tri, sens]);
+  const { lignes, partis, totaux } = useMemo(() => calculer(roster, tri, sens), [roster, tri, sens]);
 
   /** Un clic sur un en-tête trie dessus ; un second inverse le sens. */
   function trierPar(cle: Tri) {
@@ -136,7 +136,7 @@ export default function AdminPricing() {
   function ajouter() {
     const e: EleveRoster = {
       id: nouvelId(), nom: 'Nouvel élève', plateforme: 'Direct', tarif: 20, devise: 'EUR',
-      frequence: 1, assiduite: null, derniereAugmentation: '', note: '',
+      frequence: 1, duree: DUREE_DEFAUT, parti: false, assiduite: null, derniereAugmentation: '', note: '',
     };
     appliquer((r) => ({ ...r, eleves: [...r.eleves, e] }));
     setOuvert(e.id);
@@ -339,10 +339,36 @@ export default function AdminPricing() {
               </div>
             )}
 
+            {partis.length > 0 && (
+              <details className="ap-partis">
+                <summary>Élèves partis ({partis.length})</summary>
+                <p className="ad-aide">
+                  Gardés pour mémoire : ils ne comptent dans aucun total. Rouvrez la fiche pour les faire revenir.
+                </p>
+                <div className="ap-defilement">
+                  <table className="ap-table ap-table-partis">
+                    <tbody>
+                      {partis.map((l) => (
+                        <Ligne key={l.id} l={l} ouvert={ouvert === l.id}
+                          basculer={() => setOuvert(ouvert === l.id ? '' : l.id)}
+                          modifier={modifier} supprimer={supprimer} montant={montant} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+
             {lignes.length > 0 && (
               <p className="ap-bilan">
                 Net de tout : <strong>{montant(totaux.hebdo)}</strong> par semaine ·{' '}
                 <strong>{montant(totaux.mensuel)}</strong> par mois
+                {totaux.netHoraireMoyen !== null && (
+                  <>
+                    {' · '}<strong>{montant(totaux.netHoraireMoyen)}</strong> de l’heure
+                    <span className="ap-bilan-detail"> ({freq.format(totaux.heures)} h de cours par semaine)</span>
+                  </>
+                )}
               </p>
             )}
 
@@ -474,6 +500,23 @@ function Ligne({ l, ouvert, basculer, modifier, supprimer, montant }: LigneProps
         <tr className="ap-edition">
           <td colSpan={8}>
             <div className="ap-form">
+              <label className="ad-champ"><span>Durée du cours</span>
+                <select value={l.duree} onChange={(e) => champ('duree')(Number(e.target.value) as Duree)}>
+                  {DUREES.map((d) => <option key={d} value={d}>{d} min</option>)}
+                </select>
+                <small className="ap-horaire">soit {montant(l.netHoraire)} de l’heure, net de tout</small>
+              </label>
+              <div className="ap-depart">
+                <span className="ad-label">Présence</span>
+                <button className={`ad-btn ad-petit${l.parti ? '' : ' ad-plein'}`} onClick={() => champ('parti')(!l.parti)}>
+                  {l.parti ? 'Le faire revenir dans le roster' : 'Marquer comme parti'}
+                </button>
+                <p className="ap-aide-depart">
+                  {l.parti
+                    ? 'Élève parti : conservé pour mémoire, hors des totaux.'
+                    : 'Un élève parti reste consultable mais ne compte plus dans les totaux.'}
+                </p>
+              </div>
               <label className="ad-champ"><span>Note</span>
                 <input type="text" maxLength={TEXTE_MAX} value={l.note} placeholder="À sortir, +1 $ (avril 2027)…"
                   onChange={(e) => champ('note')(e.target.value)} />
@@ -561,6 +604,16 @@ const CSS = `
 .ap-tag{display:inline-block;margin-left:6px;padding:0 8px;background:#ffe1ee;border:2px solid var(--ink);border-radius:99px;font-size:.72rem;font-weight:700;white-space:nowrap}
 .ap-table tfoot th,.ap-table tfoot td{border-top:3px solid var(--ink);border-bottom:0;padding:8px;font-weight:800;background:var(--bg)}
 .ap-bilan{margin:14px 0 0;padding:10px 14px;background:var(--lime);border:2.5px solid var(--ink);border-radius:12px;font-size:.92rem}
+.ap-bilan-detail{color:var(--soft);font-weight:500}
+.ap-horaire{display:block;margin-top:4px;font-size:.8rem;color:var(--soft)}
+.ap-depart{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ap-aide-depart{margin:0;font-size:.78rem;color:var(--soft);max-width:34ch}
+.ap-partis{margin-top:18px}
+.ap-partis summary{cursor:pointer;font-weight:800;font-size:.92rem}
+.ap-partis .ad-aide{margin:8px 0 10px}
+.ap-table-partis{opacity:.62}
+.ap-table-partis:hover,.ap-table-partis:focus-within{opacity:1}
+@media print{.ap-partis{display:none}}
 .ap-bilan strong{font-family:var(--titre);font-size:1.08rem}
 
 .ap-edition td{background:#f6f3ff;white-space:normal}
