@@ -5,7 +5,7 @@ import { AdminShell } from '../admin-ui';
 import { useDocumentEnregistre } from '../use-document';
 import {
   DEVISES, DUREES, DUREE_DEFAUT, EMPTY_ROSTER, NOM_MAX, NOTES, PLATEFORMES, SYMBOLE, TEXTE_MAX,
-  calculer, decoderCsv, lettreDe, lireCsv, nouvelId,
+  calculer, decoderCsv, inverse, lettreDe, lireCsv, nouvelId, retirerParNoms,
 } from '@/lib/roster';
 import type { Devise, Duree, EleveRoster, LigneRoster, Note, Plateforme, Reglages, Roster, Sens, Tri } from '@/lib/roster';
 
@@ -117,7 +117,19 @@ export default function AdminPricing() {
   const [survol, setSurvol] = useState(false);
   const [nomFichier, setNomFichier] = useState('');
 
-  const { lignes, partis, totaux } = useMemo(() => calculer(roster, tri, sens), [roster, tri, sens]);
+  const { lignes, totaux } = useMemo(() => calculer(roster, tri, sens), [roster, tri, sens]);
+
+  // retrait par liste de prénoms : l'aperçu se recalcule à la frappe, rien n'est touché avant confirmation
+  const [aRetirer, setARetirer] = useState('');
+  const [bilanRetrait, setBilanRetrait] = useState<string | null>(null);
+  const apercuRetrait = useMemo(() => retirerParNoms(roster, aRetirer), [roster, aRetirer]);
+
+  function retirerListe() {
+    const { retires } = apercuRetrait;
+    appliquer((r) => retirerParNoms(r, aRetirer).roster);
+    setARetirer('');
+    setBilanRetrait(`${retires.length} élève${retires.length > 1 ? 's retirés' : ' retiré'} : ${retires.join(', ')}.`);
+  }
 
   /** Un clic sur un en-tête trie dessus ; un second inverse le sens. */
   function trierPar(cle: Tri) {
@@ -136,7 +148,7 @@ export default function AdminPricing() {
   function ajouter() {
     const e: EleveRoster = {
       id: nouvelId(), nom: 'Nouvel élève', plateforme: 'Direct', tarif: 20, devise: 'EUR',
-      frequence: 1, duree: DUREE_DEFAUT, parti: false, assiduite: null, derniereAugmentation: '', note: '',
+      frequence: 1, duree: DUREE_DEFAUT, assiduite: null, derniereAugmentation: '', note: '',
     };
     appliquer((r) => ({ ...r, eleves: [...r.eleves, e] }));
     setOuvert(e.id);
@@ -272,13 +284,17 @@ export default function AdminPricing() {
                   <input type="number" step="0.01" min="1" max="6" value={roster.reglages.semainesParMois}
                     onChange={(e) => modifierReglage('semainesParMois', Number(e.target.value))} />
                 </label>
-                <label className="ad-champ"><span>1 $ en €</span>
-                  <input type="number" step="0.001" min="0.001" value={roster.reglages.tauxUSD}
-                    onChange={(e) => modifierReglage('tauxUSD', Number(e.target.value))} />
+                {/* saisis dans le sens où on lit un taux (« 1 € = 1,05 $ »), convertis à l'écriture :
+                    à l'envers, on entre 1,05 au lieu de 0,952 sans s'en apercevoir */}
+                <label className="ad-champ"><span>1 € en $</span>
+                  <input type="number" step="0.001" min="0.001" value={inverse(roster.reglages.tauxUSD)}
+                    onChange={(e) => modifierReglage('tauxUSD', inverse(Number(e.target.value)))} />
+                  <small className="ap-inverse">soit 1 $ = {roster.reglages.tauxUSD.toFixed(3)} €</small>
                 </label>
-                <label className="ad-champ"><span>1 £ en €</span>
-                  <input type="number" step="0.001" min="0.001" value={roster.reglages.tauxGBP}
-                    onChange={(e) => modifierReglage('tauxGBP', Number(e.target.value))} />
+                <label className="ad-champ"><span>1 € en £</span>
+                  <input type="number" step="0.001" min="0.001" value={inverse(roster.reglages.tauxGBP)}
+                    onChange={(e) => modifierReglage('tauxGBP', inverse(Number(e.target.value)))} />
+                  <small className="ap-inverse">soit 1 £ = {roster.reglages.tauxGBP.toFixed(3)} €</small>
                 </label>
               </div>
               <p className="ad-aide ap-verifier">
@@ -288,7 +304,7 @@ export default function AdminPricing() {
 
             <div className="ap-impression-tete" aria-hidden="true">
               <strong>Roster des élèves</strong>
-              <span>{totaux.nbEleves} élèves · {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span>{totaux.nbEleves} élève{totaux.nbEleves > 1 ? `s` : ``} · {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </div>
 
             {lignes.length === 0 ? (
@@ -320,7 +336,7 @@ export default function AdminPricing() {
                   </tbody>
                   <tfoot>
                     <tr>
-                      <th scope="row">{totaux.nbEleves} élèves</th>
+                      <th scope="row">{totaux.nbEleves} élève{totaux.nbEleves > 1 ? `s` : ``}</th>
                       <td />
                       <td />
                       <td />
@@ -337,26 +353,6 @@ export default function AdminPricing() {
                   </tfoot>
                 </table>
               </div>
-            )}
-
-            {partis.length > 0 && (
-              <details className="ap-partis">
-                <summary>Élèves partis ({partis.length})</summary>
-                <p className="ad-aide">
-                  Gardés pour mémoire : ils ne comptent dans aucun total. Rouvrez la fiche pour les faire revenir.
-                </p>
-                <div className="ap-defilement">
-                  <table className="ap-table ap-table-partis">
-                    <tbody>
-                      {partis.map((l) => (
-                        <Ligne key={l.id} l={l} ouvert={ouvert === l.id}
-                          basculer={() => setOuvert(ouvert === l.id ? '' : l.id)}
-                          modifier={modifier} supprimer={supprimer} montant={montant} />
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
             )}
 
             {lignes.length > 0 && (
@@ -378,6 +374,51 @@ export default function AdminPricing() {
                 <button className="ad-btn" onClick={() => window.print()}>Télécharger le PDF</button>
               )}
             </div>
+
+            {lignes.length > 0 && (
+              <details className="ap-retrait">
+                <summary>Retirer plusieurs élèves d’un coup</summary>
+                <p className="ad-aide">
+                  Un prénom par ligne. Les accents et les majuscules n’ont pas d’importance.
+                  La suppression est définitive : le PDF déjà téléchargé garde la trace de l’ancien roster.
+                </p>
+                <textarea className="ap-retrait-liste" rows={5} value={aRetirer}
+                  placeholder={'Prénom\nPrénom\nPrénom'}
+                  aria-label="Prénoms des élèves à retirer"
+                  onChange={(e) => { setARetirer(e.target.value); setBilanRetrait(null); }} />
+                <div className="ap-actions">
+                  {bilanRetrait === null ? (
+                    <button className="ad-btn ad-danger" disabled={!apercuRetrait.retires.length}
+                      onClick={() => setBilanRetrait('confirmer')}>
+                      {apercuRetrait.retires.length
+                        ? `Retirer ${apercuRetrait.retires.length} élève${apercuRetrait.retires.length > 1 ? 's' : ''}`
+                        : 'Aucun prénom reconnu'}
+                    </button>
+                  ) : bilanRetrait === 'confirmer' ? (
+                    <>
+                      <button className="ad-btn ad-plein ad-danger" onClick={retirerListe}>
+                        Confirmer : {apercuRetrait.retires.join(', ')}
+                      </button>
+                      <button className="ad-btn" onClick={() => setBilanRetrait(null)}>Annuler</button>
+                    </>
+                  ) : (
+                    <p className="ad-message ad-ok">{bilanRetrait}</p>
+                  )}
+                </div>
+                {apercuRetrait.introuvables.length > 0 && bilanRetrait !== 'confirmer' && (
+                  <p className="ad-message ad-erreur">
+                    Introuvable{apercuRetrait.introuvables.length > 1 ? 's' : ''} dans le roster :{' '}
+                    {apercuRetrait.introuvables.join(', ')}
+                  </p>
+                )}
+                {apercuRetrait.ambigus.length > 0 && (
+                  <p className="ad-message ad-erreur">
+                    Plusieurs élèves portent ce prénom : {apercuRetrait.ambigus.join(', ')}.
+                    Personne n’est retiré — supprimez le bon depuis sa fiche.
+                  </p>
+                )}
+              </details>
+            )}
 
             <details className="ap-import">
               <summary>Importer depuis un CSV</summary>
@@ -506,17 +547,6 @@ function Ligne({ l, ouvert, basculer, modifier, supprimer, montant }: LigneProps
                 </select>
                 <small className="ap-horaire">soit {montant(l.netHoraire)} de l’heure, net de tout</small>
               </label>
-              <div className="ap-depart">
-                <span className="ad-label">Présence</span>
-                <button className={`ad-btn ad-petit${l.parti ? '' : ' ad-plein'}`} onClick={() => champ('parti')(!l.parti)}>
-                  {l.parti ? 'Le faire revenir dans le roster' : 'Marquer comme parti'}
-                </button>
-                <p className="ap-aide-depart">
-                  {l.parti
-                    ? 'Élève parti : conservé pour mémoire, hors des totaux.'
-                    : 'Un élève parti reste consultable mais ne compte plus dans les totaux.'}
-                </p>
-              </div>
               <label className="ad-champ"><span>Note</span>
                 <input type="text" maxLength={TEXTE_MAX} value={l.note} placeholder="À sortir, +1 $ (avril 2027)…"
                   onChange={(e) => champ('note')(e.target.value)} />
@@ -604,16 +634,13 @@ const CSS = `
 .ap-tag{display:inline-block;margin-left:6px;padding:0 8px;background:#ffe1ee;border:2px solid var(--ink);border-radius:99px;font-size:.72rem;font-weight:700;white-space:nowrap}
 .ap-table tfoot th,.ap-table tfoot td{border-top:3px solid var(--ink);border-bottom:0;padding:8px;font-weight:800;background:var(--bg)}
 .ap-bilan{margin:14px 0 0;padding:10px 14px;background:var(--lime);border:2.5px solid var(--ink);border-radius:12px;font-size:.92rem}
+.ap-retrait{margin-top:14px}
+.ap-retrait summary{cursor:pointer;font-weight:800;font-size:.92rem}
+.ap-retrait-liste{width:100%;max-width:340px;font:600 .95rem var(--sans);color:var(--ink);background:var(--bg);padding:10px 12px;border:2.5px solid var(--ink);border-radius:12px;resize:vertical}
+.ap-retrait .ap-actions{margin-top:10px}
 .ap-bilan-detail{color:var(--soft);font-weight:500}
+.ap-inverse{display:block;margin-top:4px;font-size:.8rem;color:var(--soft)}
 .ap-horaire{display:block;margin-top:4px;font-size:.8rem;color:var(--soft)}
-.ap-depart{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.ap-aide-depart{margin:0;font-size:.78rem;color:var(--soft);max-width:34ch}
-.ap-partis{margin-top:18px}
-.ap-partis summary{cursor:pointer;font-weight:800;font-size:.92rem}
-.ap-partis .ad-aide{margin:8px 0 10px}
-.ap-table-partis{opacity:.62}
-.ap-table-partis:hover,.ap-table-partis:focus-within{opacity:1}
-@media print{.ap-partis{display:none}}
 .ap-bilan strong{font-family:var(--titre);font-size:1.08rem}
 
 .ap-edition td{background:#f6f3ff;white-space:normal}

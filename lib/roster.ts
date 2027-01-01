@@ -51,8 +51,6 @@ export type EleveRoster = {
   frequence: number;
   /** Durée d'un cours, en minutes. */
   duree: Duree;
-  /** L'élève ne prend plus de cours : gardé pour mémoire, mais hors des totaux. */
-  parti: boolean;
   /** Note attribuée à la main, ou null tant que l'élève n'est pas évalué. */
   assiduite: Note | null;
   /** Gardés pour mémoire, hors du tableau : « juin 2026 », « À sortir ». */
@@ -65,7 +63,7 @@ export type Reglages = {
   commissionPreply: number;
   /** Cotisations URSSAF, entre 0 et 1, appliquées après la commission. */
   cotisationsUrssaf: number;
-  /** Un dollar vaut tant d'euros. */
+  /** Un dollar vaut tant d'euros. Saisi à l'envers dans l'administration (1 € en $). */
   tauxUSD: number;
   /** Une livre vaut tant d'euros. */
   tauxGBP: number;
@@ -77,10 +75,15 @@ export type Roster = { eleves: EleveRoster[]; reglages: Reglages };
 export const REGLAGES_DEFAUT: Reglages = {
   commissionPreply: 0.18,
   cotisationsUrssaf: 0.246,
-  tauxUSD: 0.86,
+  // 1 € = 1,05 $ → un dollar vaut 0,952 €
+  tauxUSD: 0.952,
   tauxGBP: 1.167,
   semainesParMois: 4.33,
 };
+
+/** Passage d'un sens à l'autre : « 1 € = 1,05 $ » ↔ « 1 $ = 0,952 € ». */
+export const inverse = (taux: number): number =>
+  taux > 0 ? Math.round((1 / taux) * 10000) / 10000 : 0;
 
 export const EMPTY_ROSTER: Roster = { eleves: [], reglages: REGLAGES_DEFAUT };
 
@@ -159,17 +162,15 @@ function comparer(a: LigneRoster, b: LigneRoster, tri: Tri): number {
 
 /**
  * Lignes calculées et triées, plus les totaux.
- * Les élèves partis sortent à part : ils restent consultables, mais ne comptent
- * dans aucun total — un roster qui additionne des élèves qu'on n'a plus ment.
  */
 export function calculer(
   roster: Roster,
   tri: Tri = 'sansUrssaf',
   sens: Sens = 'desc',
-): { lignes: LigneRoster[]; partis: LigneRoster[]; totaux: Totaux } {
+): { lignes: LigneRoster[]; totaux: Totaux } {
   const { reglages } = roster;
 
-  const toutes: LigneRoster[] = roster.eleves.map((e) => {
+  const lignes: LigneRoster[] = roster.eleves.map((e) => {
     const net = sansUrssaf(e, reglages);
     return {
       ...e,
@@ -182,7 +183,7 @@ export function calculer(
   });
 
   const signe = sens === 'asc' ? 1 : -1;
-  toutes.sort((a, b) => {
+  lignes.sort((a, b) => {
     // un élève sans assiduité n'a pas sa place en tête du classement
     if (tri === 'assiduite') {
       if (a.assiduite === null && b.assiduite !== null) return 1;
@@ -191,16 +192,12 @@ export function calculer(
     return comparer(a, b, tri) * signe || a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
   });
 
-  const lignes = toutes.filter((l) => !l.parti);
-  const partis = toutes.filter((l) => l.parti);
-
   const notees = lignes.map((l) => l.assiduite).filter((n): n is Note => n !== null).map((n) => POINTS[n]);
   const hebdo = lignes.reduce((s, l) => s + l.hebdo, 0);
   const heures = lignes.reduce((s, l) => s + l.heures, 0);
 
   return {
     lignes,
-    partis,
     totaux: {
       nbEleves: lignes.length,
       frequence: lignes.reduce((s, l) => s + l.frequence, 0),
@@ -211,6 +208,57 @@ export function calculer(
       assiduiteMoyenne: notees.length ? notees.reduce((s, n) => s + n, 0) / notees.length : null,
     },
   };
+}
+
+/* ---------- retrait par liste de prénoms ---------- */
+
+/** Prénom ramené à sa forme comparable : sans accent, sans casse, sans espaces en trop. */
+const clefNom = (nom: string): string =>
+  nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Retire du roster les élèves dont le prénom figure dans la liste.
+ * Un prénom par ligne, ou séparés par des virgules ; accents et casse sont ignorés,
+ * pour qu'une liste recopiée à la main fonctionne quand même.
+ *
+ * Trois garde-fous, parce que la suppression est définitive :
+ * - ce qui n'a pas été trouvé est signalé, sinon on croirait le ménage fait ;
+ * - un prénom porté par plusieurs élèves ne retire personne : mieux vaut demander
+ *   que d'en supprimer un au hasard ;
+ * - le roster reçu n'est jamais modifié, une copie est renvoyée.
+ */
+export function retirerParNoms(
+  roster: Roster,
+  texte: string,
+): { roster: Roster; retires: string[]; introuvables: string[]; ambigus: string[] } {
+  const demandes = texte.split(/[\n,;]+/).map((t) => t.trim()).filter(Boolean);
+
+  const cherchees = new Map<string, string>();
+  for (const d of demandes) cherchees.set(clefNom(d), d);
+
+  const combien = new Map<string, number>();
+  for (const e of roster.eleves) {
+    const cle = clefNom(e.nom);
+    if (cherchees.has(cle)) combien.set(cle, (combien.get(cle) ?? 0) + 1);
+  }
+
+  const ambigus: string[] = [];
+  const introuvables: string[] = [];
+  for (const [cle, ecrit] of cherchees) {
+    const n = combien.get(cle) ?? 0;
+    if (n === 0) introuvables.push(ecrit);
+    else if (n > 1) ambigus.push(ecrit);
+  }
+
+  const aRetirer = new Set([...cherchees.keys()].filter((c) => combien.get(c) === 1));
+  const retires: string[] = [];
+  const eleves = roster.eleves.filter((e) => {
+    if (!aRetirer.has(clefNom(e.nom))) return true;
+    retires.push(e.nom);
+    return false;
+  });
+
+  return { roster: { ...roster, eleves }, retires, introuvables, ambigus };
 }
 
 /* ---------- validation ---------- */
@@ -274,9 +322,8 @@ export function validerRoster(brut: unknown): { ok: true; value: Roster } | { ok
       tarif: nombrePositif(e.tarif, TARIF_MAX, 0),
       devise: DEVISES.includes(e.devise as Devise) ? (e.devise as Devise) : 'EUR',
       frequence: nombrePositif(e.frequence, FREQUENCE_MAX, 1),
-      // une fiche enregistrée avant ces deux champs reste valide : cours de 50 min, élève présent
+      // une fiche enregistrée avant ce champ reste valide : cours de 50 min
       duree: DUREES.includes(Number(e.duree) as Duree) ? (Number(e.duree) as Duree) : DUREE_DEFAUT,
-      parti: e.parti === true,
       assiduite: noteValide(e.assiduite),
       derniereAugmentation: texteCourt(e.derniereAugmentation, TEXTE_MAX),
       note: texteCourt(e.note, TEXTE_MAX),
@@ -420,9 +467,8 @@ export function lireCsv(texte: string): { ok: true; eleves: EleveRoster[]; ignor
       plateforme: cellule('plateforme').trim().toLowerCase() === 'preply' ? 'Preply' : 'Direct',
       tarif: tarif.tarif,
       devise: tarif.devise,
-      // le CSV ne porte ni la durée ni les départs : à régler ensuite dans le tableau
+      // le CSV ne porte pas la durée : à régler ensuite dans la fiche de l'élève
       duree: DUREE_DEFAUT,
-      parti: false,
       frequence: frequence && frequence > 0 && frequence <= FREQUENCE_MAX ? frequence : 1,
       assiduite: lireAssiduite(cellule('assiduite')),
       derniereAugmentation: texteCourt(cellule('augmentation'), TEXTE_MAX),
